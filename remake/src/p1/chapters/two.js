@@ -12,7 +12,7 @@ export const FRIENDS = CH2.seats.filter((s) => s.id !== 'me');
 const paintChart = (g, stamp = g.state.stamped ? 1 : 0) =>
   g.repaint('board', (ctx, w, h) => seatingBoard(ctx, w, h, { seats: g.state.seats, stamp }));
 
-function openChart(g) {
+function openChart(g, turnPage) {
   seatingChart({
     text: CH2.chart,
     seats: g.state.seats,
@@ -25,7 +25,7 @@ function openChart(g) {
     onCheck: (seats) => {
       if (checkSeats(seats)) {
         UI.closeSheet();
-        stamp(g);
+        stamp(g, turnPage);
         return '';
       }
       g.play('deny');
@@ -36,7 +36,7 @@ function openChart(g) {
 }
 
 /** The teacher's stamp comes down on the chart, then the star is handed over. */
-async function stamp(g) {
+async function stamp(g, turnPage) {
   if (g.view !== 'board') await g.go('board');
   await pause(380);
   paintChart(g, 0.4);
@@ -47,10 +47,10 @@ async function stamp(g) {
   paintChart(g);
   g.updateBars();
   await pause(1000);
-  if (!UI.sheetOpen() && !solved(g, 2)) takeStar(g);
+  if (!UI.sheetOpen() && !solved(g, 2)) takeStar(g, turnPage);
 }
 
-const takeStar = (g) => giveStar(g, CH2, { done: { onAgain: g.restart } });
+const takeStar = (g, turnPage) => giveStar(g, CH2, { done: { onNext: turnPage } });
 
 export function readNote(g, friend) {
   g.play('page');
@@ -72,8 +72,8 @@ export const two = {
     setLid(g, 1);
   },
 
-  diary(g) {
-    childDiary(CH2, { onClose: () => g.invalidate() });
+  diary(g, { turnPage }) {
+    childDiary(CH2, { onClose: () => g.invalidate(), next: solved(g, 2) ? CH2.done.next : null, onNext: turnPage });
   },
 
   box: {
@@ -87,9 +87,9 @@ export const two = {
       return solved(g, 2) ? null : CH1.actions.boxStar;
     },
     caption: (g) => (g.state.stamped ? CH2.boardStamped : CH2.boardLook),
-    act: (g) => {
-      if (!g.state.stamped) openChart(g);
-      else if (!solved(g, 2)) takeStar(g);
+    act: (g, { turnPage }) => {
+      if (!g.state.stamped) openChart(g, turnPage);
+      else if (!solved(g, 2)) takeStar(g, turnPage);
     },
   },
 };

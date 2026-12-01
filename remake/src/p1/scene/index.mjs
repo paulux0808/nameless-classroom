@@ -34,6 +34,12 @@ export function build() {
   P.orrery(b, [5.72, 0.96, 0.24]);
   P.bookRow(b, [5.98, 0.96, 0.2], [0.035, 0.028, 0.042, 0.03, 0.036], [C.redbook, C.bluebook, C.yellowbook, C.greenbook, C.walnut]);
 
+  // the model eight on the platform under the board; its crew boards it later
+  b.hotspot('boat', () => {
+    P.racingShell(b, [2.71, 0.44, 0.46], 0.3);
+    b.group('crew', [2.71, 0.44, 0.46], () => P.crewPegs(b, [2.71, 0.44, 0.46]));
+  }, 0.02);
+
   // pupils' desks: three rows of two, the same as the seating chart on the board
   const desks = [
     { p: [1.55, 0, 1.52], r: -0.02, c: [0.0, 0.43, 0.03] },
@@ -55,6 +61,9 @@ export function build() {
     ]) b.hotspot(`note-${id}`, () => P.foldedNote(b, pos, ry), 0.035);
   });
   b.hotspot('sweets', () => P.sweetsBag(b, [-0.05, 0.9385, 2.62]), 0.03);
+  b.group('clipboard', [1.58, 0.74, 1.52], () => {
+    b.hotspot('clipboard', () => P.clipboard(b, [1.58, 0.74, 1.52], 0.16), 0.03);
+  });
   P.diary(b, [1.53, 0.74, 2.73], 0.06);
   P.lockBox(b, [3.02, 0.74, 2.68], -0.1);
   P.lyingBook(b, [1.5, 0.74, 4.06], 0.4, [0.2, 0.03, 0.15], C.yellowbook);
@@ -96,6 +105,10 @@ function defineViews(b) {
   b.view('frames', { title: '과학자 액자', pos: [5.3, 1.84, 2.05], look: [5.42, 1.82, 0], frame: [1.36, 1.16] });
   b.view('teacher', { title: '교탁', pos: [4.05, 1.7, 2.1], look: [4.3, 1.02, 0.5], frame: [1.4, 1.0] });
   b.view('stars', { title: '별자리 그림', pos: [1.35, 1.72, 1.9], look: [0.78, 1.72, 0], frame: [1.05, 1.3] });
+  b.view('boat', {
+    title: '보트', pos: [2.71, 1.42, 1.9], look: [2.71, 0.5, 0.46], frame: [1.86, 0.8], exposure: 0.8,
+    tall: { pos: [4.4, 1.55, 1.75], look: [2.74, 0.42, 0.44], frame: [1.24, 1.3] },
+  });
 }
 
 export { ROOM };

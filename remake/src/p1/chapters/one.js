@@ -10,7 +10,7 @@ export function setLid(g, amount) {
   lid.quaternion.setFromAxisAngle(lid.userData.axisX, -1.95 * amount);
 }
 
-const repaintDials = (g) => g.repaint('dials', (ctx, w, h) => paintDials(ctx, w, h, g.state.digits));
+export const repaintDials = (g) => g.repaint('dials', (ctx, w, h) => paintDials(ctx, w, h, g.state.digits));
 
 function openLock(g, turnPage) {
   lock({
@@ -63,7 +63,6 @@ export const one = {
     g.repaint('diaryR', PAINTERS.diaryR);
     g.repaint('board', PAINTERS.board);
     setLid(g, g.state.opened ? 1 : 0);
-    repaintDials(g);
   },
 
   diary(g, { turnPage }) {

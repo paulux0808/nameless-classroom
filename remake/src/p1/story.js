@@ -39,6 +39,7 @@ export const TEXT = {
     box: '여덟 칸 자물쇠가 달린 호두나무 상자.',
     telescope: '황동 망원경. 접안렌즈 안에서 뭔가 어른거려요.',
     sweets: '사탕 한 봉지. 누가 내기에 걸었나 봐요.',
+    boat: '노 여덟 개가 달린 작은 배 모형. 누군가 아끼던 물건 같아요.',
   },
   actions: {
     diary: '일기 읽기',
@@ -109,7 +110,7 @@ export const CH2 = {
   heading: '두 번째 조각',
   title: '친구들이 붙인 별명',
   startTip: '새로 펼쳐진 일기장을 읽어 보세요.',
-  doneTip: '다음 조각은 만들고 있어요.',
+  doneTip: '일기장의 다음 장을 넘겨 보세요.',
   pages: {
     left: ['두 번째 조각', '', '열두 살 때 쓴', '일기 한 장을', '그대로 붙여 둔다.', '', '그때 우리 반에서', '유행하던 놀이가', '하나 있었다.'],
     child: ['1954년 9월 7일', '선생님, 글씨가', '또 이래요.', '우리 반은 요즘', '벽에 걸린 위인', '이름으로 불러요.', '저는 뭐라고', '불릴까요?'],
@@ -179,9 +180,9 @@ export const CH2 = {
   },
   done: {
     title: '두 번째 조각을 마쳤어요',
-    body: '다음 조각 “대학의 스포츠팀”은 만들고 있어요.\n문제의 흐름이 자연스러웠는지 알려 주세요.',
+    body: '일기장의 다음 장에 세 번째 조각이 적혀 있어요.',
+    next: '다음 장 넘기기',
     stay: '더 둘러보기',
-    again: '처음부터 다시',
   },
 };
 
@@ -201,4 +202,128 @@ const rot13 = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCode
 /** True when every seat on the chart carries the right name tag. */
 export function checkSeats(seats) {
   return rot13(CH2.seats.map(({ id }) => (seats[id] || '---').slice(0, 3)).join('.')) === 'nep.arj.rva.nor.tny.tnh';
+}
+
+/** The crew of the boat. Weights in kilograms, as the board has them. */
+export const CREW = [
+  { id: 'daniel', name: '대니얼', kg: 81 },
+  { id: 'john', name: '존', kg: 79 },
+  { id: 'draymond', name: '드레이먼트', kg: 84 },
+  { id: 'kevin', name: '케빈', kg: 82 },
+  { id: 'james', name: '제임스', kg: 76 },
+  { id: 'chris', name: '크리스', kg: 72 },
+  { id: 'howard', name: '하워드', kg: 91 },
+  { id: 'anthony', name: '앤써니', kg: 68 },
+  { id: 'me', name: '나', kg: 50 },
+];
+
+/** Seats from the bow back; two name plates were still hanging on. */
+export const BOAT_SEATS = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 'cox'];
+export const FIXED_PLATES = { s3: 'kevin', s6: 'daniel' };
+
+export const CH3 = {
+  n: 3,
+  heading: '세 번째 조각',
+  title: '대학의 스포츠팀',
+  startTip: '일기장의 새 장부터 읽어 보세요.',
+  doneTip: '다음 조각은 만들고 있어요.',
+  pages: {
+    left: ['세 번째 조각', '', '대학에 온 지', '세 해가 됐다.', '나는 작고 가볍고', '힘이 없다.', '그런데 여기에', '가벼워야만 하는', '자리가 있었다.'],
+    right: ['우리 배에는', '아홉이 탄다.', '창고 명단판에서', '이름패가 떨어졌다.', '다시 꽂는 건', '타수의 일.', '', '추신. 요즘', '신발끈이 풀린다.'],
+  },
+  diaryTitle: '세 번째 조각 · 대학의 스포츠팀',
+  diary: [
+    '1962년 4월 5일',
+    '옥스퍼드에 들어온 것보다 기쁜 일이 있었다. 나처럼 약한 사람도 할 수 있는 운동을 찾았다.',
+    '게다가 가장 중요한 자리를 맡겨 주었다. 몸이 평균보다 한참 가볍고, 목소리가 커서.',
+    '우리 배에는 대니얼, 존, 드레이먼트, 케빈, 제임스, 크리스, 하워드, 앤써니, 그리고 나. 아홉이 함께해야 배가 나간다.',
+    '어젯밤 비바람에 명단판의 이름패가 거의 다 떨어졌다. 코치의 메모를 보고 다시 꽂는 건 내 일이다.',
+    '추신. 요즘 신발끈이 자꾸 풀린다. 피곤한 모양이다.',
+  ],
+  coach: {
+    title: '코치의 메모',
+    sign: '코치',
+    action: '코치 메모 다시 보기',
+    unfound: '코치 메모를 아직 못 읽었어요',
+    lines: [
+      '제임스는 타수와 무릎을 마주 대고 앉는다. 박자는 그가 잡는다.',
+      '존은 제임스의 등 바로 뒤.',
+      '제일 무거운 친구는 배 가운데, 4번이나 5번. 타수가 볼 때 왼쪽 물을 젓는다.',
+      '드레이먼트는 그 친구와 앞뒤로 붙어 앉는다.',
+      '남은 두 노잡이는 뱃머리 쪽(1·2번). 더 가벼운 쪽이 맨 앞이다.',
+      '타수 자리는 노를 젓지 않는다. 가벼울수록 좋다!',
+    ],
+  },
+  coachAction: '코치 메모 읽기',
+  boardLook: '분필로 적은 체중표와 배 그림. 노잡이 평균은 79킬로그램.',
+  weigh: {
+    action: '체중표 크게 보기',
+    title: '체중 측정 (kg)',
+    mean: '노잡이 평균 79 kg',
+    note: '배 그림: 뱃머리부터 1번 … 8번, 맨 뒤가 타수.\n노잡이는 뒤를 보고 앉고, 타수만 앞을 본다.',
+  },
+  boat: {
+    action: '명단판 맞추기',
+    go: '출발하기',
+    look: '배 모형과 명단판. 이름패 두 개만 남아 있어요.',
+    ready: '아홉 자리가 모두 찼어요. 이제 강으로!',
+    done: '결승선을 지난 배.',
+  },
+  lineup: {
+    title: '명단판 · 이름패 꽂기',
+    sub: '이름패를 고르고 자리를 눌러 꽂아요.',
+    bow: '뱃머리 (앞)',
+    stern: '고물 (뒤)',
+    facing: '노잡이는 뒤를 보고, 타수만 앞을 봐요.',
+    cox: '타수',
+    seat: (n) => `${n}번`,
+    empty: '비어 있음',
+    tray: '이름패',
+    check: '명단판 확인',
+    notFull: '일곱 자리를 모두 채워야 해요.',
+    unread: '코치 메모부터 읽어 보세요.',
+    wrong: '코치: “음, 이대로면 배가 돌겠는데. 메모를 다시 보렴.”',
+  },
+  river: {
+    label: '타수',
+    title: '타수의 자리',
+    sub: '키 줄을 당겨 배를 강 가운데로 몰아요.',
+    left: '◀ 왼쪽 줄',
+    right: '오른쪽 줄 ▶',
+    auto: '코치에게 맡기기',
+    ready: '준비!',
+    go: '출발!',
+    calls: ['하나!', '둘!', '셋!', '넷!', '더 세게!', '좋아!', '길게!', '호흡!'],
+    bump: '철썩! 둑에 닿았어요.',
+    finish: '이지 올! (그만!)',
+    arrived: '결승선을 지났어요.',
+    close: '배 대기',
+  },
+  hints: [
+    '칠판의 체중표와 앞자리에 놓인 코치의 메모를 먼저 읽게. 그다음 배 모형의 명단판에 이름패를 꽂는 걸세.',
+    '타수와 무릎을 맞대는 자리는 8번이네. 존은 그 등 뒤 7번. 타수가 볼 때 왼쪽 노는 짝수 자리라네.',
+    '1번 앤써니, 2번 크리스, 4번 하워드, 5번 드레이먼트, 7번 존, 8번 제임스, 타수 자리에는 ‘나’.',
+  ],
+  reward: {
+    title: '세 번째 조각을 찾았어요',
+    body: [
+      '배가 결승선을 지나자, 타수석 밑에서 황동 별 하나가 굴러 나왔습니다.',
+      '“나는 아무것도 젓지 않았다.\n그런데도 배는 내 목소리를 따라왔다.”',
+      '별 뒷면에는 글자 하나가 새겨져 있어요.',
+    ],
+    letter: 'A',
+    ok: '별 간직하기',
+  },
+  done: {
+    title: '세 번째 조각을 마쳤어요',
+    body: '다음 조각 “한 점에 대한 연구”는 만들고 있어요.\n문제의 흐름이 자연스러웠는지 알려 주세요.',
+    stay: '더 둘러보기',
+    again: '처음부터 다시',
+  },
+};
+
+/** True when every plate on the crew board hangs in the right place. */
+export function checkCrew(seats) {
+  const placed = ['s1', 's2', 's4', 's5', 's7', 's8', 'cox'].map((id) => (seats[id] || '---').slice(0, 3)).join('.');
+  return rot13(placed) === 'nag.pue.ubj.qen.wbu.wnz.zr';
 }

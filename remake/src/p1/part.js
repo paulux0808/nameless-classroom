@@ -6,10 +6,11 @@ import { RECORD } from './record.js';
 import { PAINTERS } from './art.js';
 import { eyepiece, cardZoom } from './widgets.js';
 import { solved } from './chapters/common.js';
-import { one } from './chapters/one.js';
+import { one, repaintDials } from './chapters/one.js';
 import { two, readNote, FRIENDS } from './chapters/two.js';
+import { three, readCoach } from './chapters/three.js';
 
-const CHAPTERS = [one, two];
+const CHAPTERS = [one, two, three];
 const chapter = (g) => CHAPTERS[g.state.chapter - 1];
 const pointer = (name) => (g) => (chapter(g).pointers.includes(name) ? ['home'] : []);
 
@@ -26,7 +27,10 @@ function setClock(g) {
 /** Show the room as the current chapter has it. */
 function dress(g) {
   chapter(g).enter(g);
+  repaintDials(g); // the date stays on the box in later fragments
   g.world.groups.notes.visible = g.state.chapter === 2;
+  g.world.groups.clipboard.visible = g.state.chapter === 3;
+  g.world.groups.crew.visible = g.state.crewSet || solved(g, 3);
   g.world.groups.boxStar.visible = !solved(g, 1);
   g.updateBars();
   g.placeMarkers();
@@ -73,7 +77,20 @@ const things = {
     offset: [-0.75, 0, 0.02],
     action: (g) => chapter(g).board.action(g),
     caption: (g) => chapter(g).board.caption(g),
-    act: (g) => chapter(g).board.act?.(g),
+    act: (g) => chapter(g).board.act?.(g, steps(g)),
+  },
+  boat: {
+    from: pointer('boat'),
+    action: (g) => chapter(g).boat?.action(g) ?? null,
+    caption: (g) => chapter(g).boat?.caption(g) ?? TEXT.looks.boat,
+    act: (g) => chapter(g).boat?.act(g),
+  },
+  clipboard: {
+    title: '코치 메모',
+    from: pointer('clipboard'),
+    when: (g) => g.state.chapter === 3,
+    seen: (g) => g.state.coach,
+    act: (g) => readCoach(g),
   },
   teacher: { from: pointer('teacher'), offset: [-0.1, 0.03, 0] },
   stars: { from: pointer('stars'), flat: true },
@@ -101,6 +118,10 @@ const blank = () => ({
   notes: {},
   seats: {},
   stamped: false,
+  crew: {},
+  crewSet: false,
+  raced: false,
+  coach: false,
 });
 
 const digitsOk = (d) => Array.isArray(d) && d.length === 8;

@@ -1,6 +1,6 @@
 // Part 1 pictures and writing, painted onto the room's canvas atlas.
 import { BATANG, DODUM, seeded, wobbly, ring, speckle, star } from '../common/draw.js';
-import { CH1, CH2, SCIENTISTS } from './story.js';
+import { CH1, CH2, CH3, CREW, SCIENTISTS } from './story.js';
 
 /** Jupiter with its four large moons, used on the board and through the telescope. */
 export function jupiterBands(ctx, cx, cy, radius) {
@@ -727,6 +727,98 @@ export function seatingBoard(ctx, w, h, { seats, stamp = 0 }) {
   if (stamp > 0) stampMark(ctx, 1424, 190, 86 * (2 - Math.min(1, stamp)), '참 잘했어요');
 }
 
+// ------------------------------------------------------- third fragment ----
+/** A small eight scribbled under the third entry. */
+export function boatDoodle(ctx) {
+  const r = seeded(91);
+  ctx.save();
+  ctx.strokeStyle = '#2b3556';
+  ctx.lineWidth = 3;
+  const y = 434;
+  wobbly(ctx, [[84, y], [128, y - 14], [300, y - 14], [346, y], [300, y + 14], [128, y + 14], [84, y]], 2, r);
+  for (let i = 0; i < 8; i++) {
+    const x = 142 + i * 22, side = i % 2 ? 1 : -1;
+    wobbly(ctx, [[x, y + side * 12], [x - 18, y + side * 50]], 1.5, r);
+    ctx.beginPath();
+    ctx.ellipse(x - 21, y + side * 56, 4, 9, side * 0.4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#b33a30';
+  ctx.beginPath();
+  ctx.arc(318, y, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** The weigh-in on the blackboard, with a boat drawn under it. */
+export function rosterBoard(ctx, w, h) {
+  chalkboard(ctx, w, h, 45, (c, r) => {
+    c.textAlign = 'left';
+    c.font = `700 56px ${BATANG}`;
+    c.fillText('체중 측정 (kg)', 90, 92);
+    wobbly(c, [[90, 112], [500, 108]], 3, r);
+    CREW.forEach((one, i) => {
+      const x = 90 + (i % 3) * 330, y = 190 + Math.floor(i / 3) * 70;
+      c.fillStyle = one.id === 'me' ? '#f2d878' : '#f1efe4';
+      c.textAlign = 'left';
+      c.font = `400 44px ${BATANG}`;
+      c.fillText(one.name, x, y);
+      c.textAlign = 'right';
+      c.font = `400 46px ${DODUM}`;
+      c.fillText(String(one.kg), x + 282, y);
+    });
+    c.fillStyle = '#f2d878';
+    c.textAlign = 'left';
+    c.font = `700 46px ${BATANG}`;
+    c.fillText('노잡이 평균', 1130, 190);
+    c.fillText('79 kg', 1130, 252);
+    c.strokeStyle = '#f2d878';
+    wobbly(c, ring(892, 315, 172, 42), 3, r);
+
+    // the boat from above: bow to the left, so the cox's left hand points down
+    c.strokeStyle = c.fillStyle = '#f1efe4';
+    const y = 490, half = 40;
+    wobbly(c, [[80, y], [200, y - half], [1100, y - half], [1196, y], [1100, y + half], [200, y + half], [80, y]], 3, r);
+    for (let n = 1; n <= 8; n++) {
+      const x = 130 + n * 110, side = n % 2 === 0 ? 1 : -1;
+      wobbly(c, [[x, y + side * half], [x - 36, y + side * (half + 62)]], 2.5, r);
+      c.beginPath();
+      c.ellipse(x - 42, y + side * (half + 72), 10, 19, side * 0.5, 0, Math.PI * 2);
+      c.fill();
+      c.textAlign = 'center';
+      c.font = `700 34px ${BATANG}`;
+      c.fillText(String(n), x, y + 12);
+    }
+    c.fillStyle = '#f2d878';
+    c.font = `700 34px ${BATANG}`;
+    c.textAlign = 'center';
+    c.fillText('타수', 1100, y + 12);
+    c.fillStyle = 'rgba(241,239,228,0.8)';
+    c.font = `400 32px ${BATANG}`;
+    c.textAlign = 'left';
+    c.fillText('← 뱃머리', 84, y - 62);
+    c.fillText('노잡이는 뒤를,', 1220, 430);
+    c.fillText('타수만 앞을 본다', 1220, 474);
+  });
+}
+
+/** The coach's clipboard on the front desk: only the shape of writing. */
+export function clipboardSheet(ctx, w, h) {
+  const r = seeded(92);
+  ctx.fillStyle = '#f2ecdc';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#23294a';
+  ctx.textAlign = 'center';
+  ctx.font = `700 ${Math.round(w * 0.14)}px ${BATANG}`;
+  ctx.fillText(CH3.coach.title, w / 2, h * 0.17);
+  ctx.strokeStyle = 'rgba(35,41,74,0.75)';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  [0.3, 0.38, 0.5, 0.58, 0.7, 0.78, 0.86].forEach((v, i) => {
+    wobbly(ctx, [[w * 0.12, h * v], [w * (i % 2 ? 0.62 : 0.88), h * v + 1]], 3, r);
+  });
+}
+
 export const PAINTERS = {
   board,
   clock: clockFace,
@@ -739,5 +831,6 @@ export const PAINTERS = {
   screen,
   dials: (ctx, w, h) => dials(ctx, w, h, '00000000'),
   notes,
+  clipboard: clipboardSheet,
   ...Object.fromEntries(SCIENTISTS.map((card) => [`sci-${card.id}`, (ctx, w, h) => sciCard(ctx, w, h, card)])),
 };

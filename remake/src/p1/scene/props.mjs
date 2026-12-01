@@ -371,3 +371,112 @@ export function sweetsBag(b, [x, y, z]) {
     for (const [color, dx, dz] of sweets) b.add(sphere(0.0105, 12, 8), { color, pos: [dx, 0.0095, dz] });
   });
 }
+
+/** Where the seats of the model eight sit along its length (bow towards -x). */
+export const BOAT = { length: 1.7, half: 0.062, depth: 0.075, seats: Array.from({ length: 8 }, (_, k) => -0.55 + k * 0.137), cox: 0.58 };
+
+const NAVY = '#1f2c55';
+
+/** A model eight on two trestles; its origin sits at the keel, `rise` above the floor. */
+export function racingShell(b, [x, y, z], rise) {
+  const { length: L, half, depth: D, seats, cox } = BOAT;
+  const widthAt = (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * u - 1), 2.4)), 0.75);
+  const hull = (inset, raise) => (u, v) => {
+    const a = v * Math.PI, w = widthAt(u);
+    return [-L / 2 + u * L, D - Math.sin(a) * (D - raise) * (0.35 + 0.65 * w), Math.cos(a) * Math.max(0, half - inset) * w];
+  };
+  const hullAt = (px) => widthAt((px + L / 2) / L) * half;
+  const cedar = { mat: 'wood', color: '#c28b55', jitter: 0.01, density: 1.2 };
+  b.at({ pos: [x, y, z] }, () => {
+    b.add(sheet(hull(0, 0), 48, 10, true), { ...cedar, lmSize: [L, 0.2] });
+    b.add(sheet(hull(0.006, 0.008), 48, 8, false), { ...cedar, color: '#9c6a40', lmSize: [L, 0.16] });
+    const edge = (side, drop, grow) => Array.from({ length: 23 }, (_, i) => {
+      const u = i / 22;
+      return [-L / 2 + u * L, D - drop, side * (widthAt(u) * half + grow)];
+    });
+    for (const side of [-1, 1]) {
+      b.add(tube(edge(side, 0, 0), 0.0045, 0.02, 6), { mat: 'wood', color: C.walnut });
+      b.add(tube(edge(side, 0.017, -0.0008), 0.0032, 0.02, 5), { color: NAVY });
+    }
+    for (const [from, to] of [[0, 0.15], [0.86, 1]]) {
+      const deck = (u, v) => {
+        const t = from + (to - from) * u;
+        return [-L / 2 + t * L, D + 0.0015, (2 * v - 1) * half * widthAt(t)];
+      };
+      b.add(sheet(deck, 10, 4, true), { ...cedar, color: '#d9a870', lmSize: [(to - from) * L, 0.13] });
+    }
+    // a seat, a rigger and an oar for each of the eight
+    seats.forEach((sx, k) => {
+      const side = (k + 1) % 2 === 0 ? 1 : -1; // even seats row on the cox's left (+z)
+      b.add(rbox(0.045, 0.008, 0.066, 0.003), { color: NAVY, pos: [sx, D - 0.024, 0] });
+      const pin = [sx + 0.035, D + 0.018, side * 0.135];
+      const gunwale = hullAt(sx);
+      for (const dx of [-0.04, 0.055]) b.add(bar(V3(sx + dx, D, side * gunwale), V3(...pin), 0.0028, 6), { mat: 'metal', color: '#aab0b8' });
+      const handle = [sx + 0.062, D + 0.034, -side * 0.012];
+      const end = handle.map((h, i) => h + (pin[i] - h) * 2.45);
+      b.add(bar(V3(...handle), V3(...end), 0.0042, 6), { mat: 'wood', color: C.oak });
+      const dir = V3(...end).sub(V3(...handle)).normalize();
+      const blade = [end[0] + dir.x * 0.034, end[1] + dir.y * 0.034, end[2] + dir.z * 0.034];
+      b.add(rbox(0.007, 0.04, 0.078, 0.003), { color: NAVY, pos: blade });
+      b.add(rbox(0.0085, 0.008, 0.078, 0.002), { color: '#d9b45a', pos: blade });
+    });
+    // rudder and its two lines to the cox
+    b.add(rbox(0.032, 0.05, 0.005, 0.002), { color: NAVY, pos: [L / 2 - 0.12, -0.012, 0] });
+    for (const s of [-1, 1]) {
+      b.add(tube([[L / 2 - 0.12, D + 0.004, s * 0.008], [L / 2 - 0.16, D + 0.006, s * 0.034], [cox, D + 0.016, s * 0.044]], 0.0016, 0.02, 4), { color: '#e8e0cc' });
+    }
+    b.add(rbox(0.012, 0.05, 0.07, 0.003), { mat: 'wood', color: C.walnut, pos: [cox + 0.042, D - 0.012, 0] });
+    // trestles
+    for (const tx of [-0.46, 0.46]) {
+      b.add(rbox(0.055, 0.028, 0.18, 0.006), { mat: 'wood', color: C.walnut, pos: [tx, -0.012, 0] });
+      for (const dx of [-1, 1]) {
+        for (const dz of [-1, 1]) {
+          b.add(bar(V3(tx + dx * 0.008, -0.022, dz * 0.07), V3(tx + dx * 0.045, -rise, dz * 0.1), 0.009, 8), { mat: 'wood', color: C.walnut });
+        }
+      }
+      b.add(rbox(0.02, 0.02, 0.19, 0.004), { mat: 'wood', color: C.oakDark, pos: [tx - 0.03, -rise * 0.62, 0] });
+      b.add(rbox(0.02, 0.02, 0.19, 0.004), { mat: 'wood', color: C.oakDark, pos: [tx + 0.03, -rise * 0.62, 0] });
+    }
+    b.add(rbox(0.9, 0.045, 0.014, 0.004), { mat: 'wood', color: C.walnut, pos: [0, -rise * 0.62, 0.1] });
+    b.add(rbox(0.3, 0.026, 0.004, 0.002), { ...brass, pos: [0, -rise * 0.62, 0.109] });
+  });
+}
+
+/** Little rowers and a cox; they appear once the plates are right. Casts no baked shadow. */
+export function crewPegs(b, [x, y, z]) {
+  const { depth: D, seats, cox } = BOAT;
+  const skin = '#e6b995', soft = { occlude: false };
+  const seatY = D - 0.02;
+  b.at({ pos: [x, y, z] }, () => {
+    seats.forEach((sx, k) => {
+      const side = (k + 1) % 2 === 0 ? 1 : -1;
+      b.add(puck(0.019, 0.055, 0.008, 12), { color: NAVY, pos: [sx, seatY, 0], ...soft });
+      b.add(sphere(0.0165, 12, 10), { color: skin, pos: [sx + 0.004, seatY + 0.073, 0], ...soft });
+      b.add(sphere(0.0172, 10, 6), { color: k % 3 ? '#5a3a26' : '#2f2420', pos: [sx - 0.0012, seatY + 0.077, 0], scale: [0.98, 0.82, 1.02], ...soft });
+      for (const s of [-1, 1]) {
+        b.add(bar(V3(sx, seatY + 0.046, s * 0.017), V3(sx + 0.062, D + 0.034, -side * 0.012 + s * 0.007), 0.0048, 6), { color: skin, ...soft });
+      }
+    });
+    b.add(puck(0.019, 0.05, 0.008, 12), { color: '#f1ead6', pos: [cox, seatY, 0], ...soft });
+    b.add(sphere(0.0165, 12, 10), { color: skin, pos: [cox - 0.004, seatY + 0.068, 0], ...soft });
+    b.add(sphere(0.0176, 12, 8), { color: '#c9a042', pos: [cox - 0.003, seatY + 0.075, 0], scale: [1, 0.72, 1], ...soft });
+    // a brass megaphone, pointed at the crew
+    b.add(lathe([[0.004, 0], [0.008, 0.012], [0.019, 0.036]], 14, 60), { mat: 'metal', color: C.brass, pos: [cox - 0.019, seatY + 0.062, 0], rot: [0, 0, Math.PI / 2], ...soft });
+    for (const s of [-1, 1]) {
+      b.add(bar(V3(cox, seatY + 0.042, s * 0.017), V3(cox - 0.03, seatY + 0.052, s * 0.006), 0.0046, 6), { color: skin, ...soft });
+    }
+  });
+}
+
+/** The coach's clipboard; shown only from the third chapter, so no baked shadow. */
+export function clipboard(b, [x, y, z], ry = 0) {
+  const soft = { occlude: false };
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    b.add(rbox(0.2, 0.01, 0.27, 0.004), { mat: 'wood', color: C.walnut, pos: [0, 0.005, 0], ...soft });
+    b.art('clipboard', 0.172, 0.232, [344, 464], { pos: [0, 0.0114, 0.006], rot: [-Math.PI / 2, 0, 0], albedo: albedoOf(C.paper), density: 2, ...soft });
+    b.add(rbox(0.082, 0.014, 0.024, 0.005), { ...brass, pos: [0, 0.016, -0.118], ...soft });
+    b.add(torus(0.011, 0.0028, 6, 18, Math.PI), { ...brass, pos: [0, 0.019, -0.128], rot: [-0.5, 0, 0], ...soft });
+    b.add(bar(V3(0.126, 0.0065, -0.07), V3(0.12, 0.0065, 0.1), 0.0055, 8), { color: '#d7a52c', ...soft });
+    b.add(bar(V3(0.12, 0.0065, 0.1), V3(0.1196, 0.0065, 0.116), 0.0026, 6), { color: '#3a2c20', ...soft });
+  });
+}

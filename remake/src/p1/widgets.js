@@ -1,5 +1,5 @@
 // Part 1 puzzle controls: the date lock, the eyepiece, a framed card up close,
-// the notebook, folded notes and the seating chart.
+// the notebook, folded notes, the seating chart and the crew board.
 import { el, button, closeSheet, openOverlay, openSheet } from '../common/ui.js';
 import { glassSlide, sciCard, emblem } from './art.js';
 
@@ -67,7 +67,7 @@ export function diary(chapter, { onClose, next, onNext } = {}) {
 }
 
 /** A page the professor wrote as a child, taped into the notebook. */
-export function childDiary(chapter, { onClose } = {}) {
+export function childDiary(chapter, { onClose, next, onNext } = {}) {
   openSheet('notebook childhood', [
     el('h2', {}, chapter.diaryTitle),
     el('p', { class: 'frame' }, chapter.frame),
@@ -75,15 +75,26 @@ export function childDiary(chapter, { onClose } = {}) {
       el('p', { class: 'date' }, chapter.childDate),
       ...chapter.child.map((line, i) => el('p', { class: `hand tilt${i % 3}` }, line)),
       el('span', { class: 'mark', 'aria-hidden': 'true' }, chapter.teacherMark)),
+    onwardButton(next, onNext),
   ], { onClose, label: '일기장' });
 }
 
-export function slip({ title, lines, sign }, { onClose } = {}) {
-  openSheet('slip', [
+export function slip({ title, lines, sign, list = false }, { onClose } = {}) {
+  openSheet(list ? 'slip memo' : 'slip', [
     el('h2', {}, title),
-    el('p', { class: 'hand' }, lines.join('\n')),
+    list ? el('ul', {}, lines.map((line) => el('li', {}, line))) : el('p', { class: 'hand' }, lines.join('\n')),
     el('p', { class: 'sign' }, `— ${sign}`),
   ], { onClose, label: title });
+}
+
+/** The weigh-in copied off the board, big enough to read on a phone. */
+export function weighIn({ text, crew }, { onClose } = {}) {
+  openSheet('weigh', [
+    el('h2', {}, text.title),
+    el('ul', {}, crew.map((c) => el('li', { class: c.id === 'me' ? 'mine' : '' }, el('span', {}, c.name), el('b', {}, String(c.kg))))),
+    el('p', { class: 'mean' }, text.mean),
+    el('p', { class: 'sub' }, text.note),
+  ], { onClose, label: text.title });
 }
 
 function tagIcon(kind) {
@@ -93,47 +104,68 @@ function tagIcon(kind) {
 }
 
 /**
- * Six desks drawn as on the board, and six name tags to put on them. Pick a tag,
- * then a desk; or a desk first. `onCheck` returns a message to show, or nothing.
+ * Names on places. Pick a name then a place, or a place first; tapping a filled
+ * place takes its name off. A name only ever sits in one place.
+ */
+function picker(placed, onMove) {
+  const pick = {
+    tag: null, // name in hand
+    seat: null, // empty place waiting for a name
+    put(seatId, cardId) {
+      for (const key of Object.keys(placed)) if (placed[key] === cardId) delete placed[key];
+      if (cardId) placed[seatId] = cardId;
+      else delete placed[seatId];
+      pick.tag = pick.seat = null;
+      onMove(true);
+    },
+    tapSeat(seatId) {
+      if (pick.tag) pick.put(seatId, pick.tag);
+      else if (placed[seatId]) pick.put(seatId, null);
+      else {
+        pick.seat = pick.seat === seatId ? null : seatId;
+        onMove(false);
+      }
+    },
+    tapTag(cardId) {
+      if (pick.seat) pick.put(pick.seat, cardId);
+      else {
+        pick.tag = pick.tag === cardId ? null : cardId;
+        onMove(false);
+      }
+    },
+  };
+  return pick;
+}
+
+/** Say why a check was refused, and shake the sheet so it is noticed. */
+function refuse(panel, message, reply) {
+  message.textContent = reply;
+  panel.classList.remove('shake');
+  void panel.offsetWidth; // restart the animation
+  panel.classList.add('shake');
+}
+
+/**
+ * Six desks drawn as on the board, and six name tags to put on them.
+ * `onCheck` returns a message to show, or nothing.
  */
 export function seatingChart({ text, seats, order, cards, notes, read, onChange, onCheck, onClose }) {
   const placed = { ...seats };
-  let tag = null; // tag in hand
-  let desk = null; // empty desk waiting for a tag
   const nameOf = (id) => cards.find((c) => c.id === id)?.name;
   const message = el('p', { class: 'message', 'aria-live': 'polite' });
   const peek = el('p', { class: 'peeked', hidden: true });
-
-  const put = (seatId, cardId) => {
-    for (const key of Object.keys(placed)) if (placed[key] === cardId) delete placed[key];
-    if (cardId) placed[seatId] = cardId;
-    else delete placed[seatId];
-    tag = null;
-    desk = null;
-    message.textContent = '';
-    onChange({ ...placed });
+  const pick = picker(placed, (moved) => {
+    if (moved) {
+      message.textContent = '';
+      onChange({ ...placed });
+    }
     render();
-  };
-  const tapSeat = (seatId) => {
-    if (tag) put(seatId, tag);
-    else if (placed[seatId]) put(seatId, null);
-    else {
-      desk = desk === seatId ? null : seatId;
-      render();
-    }
-  };
-  const tapTag = (cardId) => {
-    if (desk) put(desk, cardId);
-    else {
-      tag = tag === cardId ? null : cardId;
-      render();
-    }
-  };
+  });
 
   const desks = order.map((seat) => {
     const label = el('b', {}, seat.name);
     const holder = el('span', {});
-    const main = button('', 'desk', () => tapSeat(seat.id));
+    const main = button('', 'desk', () => pick.tapSeat(seat.id));
     main.dataset.seat = seat.id;
     main.append(label, holder);
     const note = notes[seat.id];
@@ -146,19 +178,14 @@ export function seatingChart({ text, seats, order, cards, notes, read, onChange,
     return { seat, main, holder, node: el('div', { class: `cell${seat.id === 'me' ? ' mine' : ''}` }, main, look) };
   });
   const tags = cards.map((card) => {
-    const node = button('', 'tag', () => tapTag(card.id));
+    const node = button('', 'tag', () => pick.tapTag(card.id));
     node.dataset.tag = card.id;
     node.append(tagIcon(card.emblem), el('span', {}, card.name));
     return { card, node };
   });
   const check = button(text.check, 'primary check', () => {
     const reply = onCheck({ ...placed });
-    if (reply) {
-      message.textContent = reply;
-      panel.classList.remove('shake');
-      void panel.offsetWidth; // restart the animation
-      panel.classList.add('shake');
-    }
+    if (reply) refuse(panel, message, reply);
   });
 
   function render() {
@@ -167,14 +194,14 @@ export function seatingChart({ text, seats, order, cards, notes, read, onChange,
       holder.textContent = name || text.empty;
       holder.classList.toggle('long', Boolean(name) && name.length > 4);
       main.classList.toggle('filled', Boolean(name));
-      main.classList.toggle('waiting', desk === seat.id);
+      main.classList.toggle('waiting', pick.seat === seat.id);
       main.setAttribute('aria-label', `${seat.name} 자리, ${name || text.empty}`);
     }
     const used = new Set(Object.values(placed));
     for (const { card, node } of tags) {
       node.classList.toggle('used', used.has(card.id));
-      node.classList.toggle('held', tag === card.id);
-      node.setAttribute('aria-pressed', String(tag === card.id));
+      node.classList.toggle('held', pick.tag === card.id);
+      node.setAttribute('aria-pressed', String(pick.tag === card.id));
     }
     const full = used.size === order.length;
     check.disabled = !full;
@@ -212,4 +239,87 @@ export function cardZoom(card, { onClose } = {}) {
   const canvas = el('canvas', { width: '600', height: '800', role: 'img', 'aria-label': `${card.name}. ${card.years}. ${card.note.join(' ')}` });
   sciCard(canvas.getContext('2d'), 600, 800, card);
   openSheet('card', [canvas], { onClose, label: card.name });
+}
+
+/**
+ * The boat seen from above, bow at the top. Rowers face down the sheet and the
+ * cox faces up it, so the cox's left is the left of the screen: even seats row there.
+ */
+export function crewBoard({ text, seats, crew, fixed, saved, coach, coachRead, onChange, onCheck, onClose }) {
+  const placed = { ...saved };
+  const nameOf = (id) => crew.find((c) => c.id === id)?.name;
+  const message = el('p', { class: 'message', 'aria-live': 'polite' });
+  const memo = el('p', { class: 'peeked', hidden: true });
+  const pick = picker(placed, (moved) => {
+    if (moved) {
+      message.textContent = '';
+      onChange({ ...placed });
+    }
+    render();
+  });
+
+  const rows = seats.map((id, i) => {
+    const cox = id === 'cox';
+    const number = cox ? text.cox : text.seat(i + 1);
+    const held = fixed[id];
+    const label = el('b', {}, number);
+    const holder = el('span', {});
+    const plate = button('', held ? 'plate fixed' : 'plate', () => { if (!held) pick.tapSeat(id); }, held ? { 'aria-disabled': 'true' } : {});
+    plate.dataset.seat = id;
+    plate.append(label, holder, el('i', { 'aria-hidden': 'true' }, cox ? '▲' : '▼'));
+    const side = cox ? 'cox' : (i + 1) % 2 === 0 ? 'left' : 'right';
+    const oar = () => el('span', { class: 'oar', 'aria-hidden': 'true' });
+    return { id, held, number, plate, holder, node: el('div', { class: `lane ${side}` }, oar(), plate, oar()) };
+  });
+  const free = seats.filter((id) => !fixed[id]);
+  const tags = crew.filter((c) => !Object.values(fixed).includes(c.id)).map((c) => {
+    const node = button(c.name, 'tag', () => pick.tapTag(c.id));
+    node.dataset.tag = c.id;
+    return { id: c.id, node };
+  });
+  const look = button(coachRead ? coach.action : coach.unfound, 'peek', () => {
+    memo.hidden = !memo.hidden;
+    memo.textContent = coach.lines.map((line) => `· ${line}`).join('\n');
+  }, coachRead ? {} : { disabled: true });
+  const check = button(text.check, 'primary check', () => {
+    const reply = onCheck({ ...placed });
+    if (reply) refuse(panel, message, reply);
+  });
+
+  function render() {
+    for (const { id, held, number, plate, holder } of rows) {
+      const name = nameOf(held || placed[id]);
+      holder.textContent = name || text.empty;
+      plate.classList.toggle('filled', Boolean(name));
+      plate.classList.toggle('waiting', pick.seat === id);
+      plate.setAttribute('aria-label', `${number} 자리, ${name || text.empty}`);
+    }
+    const used = new Set(Object.values(placed));
+    for (const { id, node } of tags) {
+      node.classList.toggle('used', used.has(id));
+      node.classList.toggle('held', pick.tag === id);
+      node.setAttribute('aria-pressed', String(pick.tag === id));
+    }
+    const full = free.every((id) => placed[id]);
+    check.disabled = !full;
+    if (!full && !message.textContent) message.textContent = text.notFull;
+    if (full && message.textContent === text.notFull) message.textContent = '';
+  }
+
+  const panel = openSheet('crew', [
+    el('h2', {}, text.title),
+    el('p', { class: 'sub' }, text.sub),
+    el('div', { class: 'boat' },
+      el('span', { class: 'end' }, text.bow),
+      el('div', { class: 'hull' }, rows.map((r) => r.node)),
+      el('span', { class: 'end' }, text.stern),
+      el('p', { class: 'facing' }, text.facing)),
+    el('div', { class: 'side' },
+      look,
+      memo,
+      el('div', { class: 'tray', role: 'group', 'aria-label': text.tray }, tags.map((t) => t.node)),
+      message,
+      check),
+  ], { onClose, label: text.title });
+  render();
 }

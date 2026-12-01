@@ -224,6 +224,19 @@ body.sheet-open #markers, body.sheet-open #bottom { visibility: hidden; }
 .slip .hand { font: 400 20px/1.9 var(--ui); transform: rotate(-0.5deg); }
 .slip .sign { text-align: right; font-size: 16px; margin-bottom: 0; }
 .slip .close { color: var(--ink); }
+.slip.memo ul { list-style: none; margin-bottom: 8px; }
+.slip.memo li { position: relative; padding-left: 16px; margin-bottom: 10px; font: 400 16px/1.7 var(--ui); }
+.slip.memo li::before { content: ''; position: absolute; left: 2px; top: 0.72em; width: 6px; height: 6px; border-radius: 3px; background: #8a4a3c; }
+
+/* the weigh-in, copied off the blackboard */
+.panel.weigh { background: #28493b; border-top-color: #b5835a; }
+.weigh ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.weigh li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 1.5px solid rgba(244, 242, 233, 0.35); border-radius: 8px; }
+.weigh li span { font: 400 14px var(--story); }
+.weigh li b { font: 700 22px var(--ui); font-variant-numeric: tabular-nums; }
+.weigh li.mine { border-color: #f2d878; color: #f2d878; }
+.panel.weigh .mean { font: 700 16px var(--story); color: #f2d878; text-align: center; margin-bottom: 6px; }
+.panel.weigh .sub { text-align: center; margin-bottom: 0; }
 
 /* the seating chart, drawn in chalk */
 .panel.chart { background: #28493b; border-top-color: #b5835a; }
@@ -253,6 +266,83 @@ body.sheet-open #markers, body.sheet-open #bottom { visibility: hidden; }
 .chart .tag.held { opacity: 1; outline: 3px solid var(--brass); outline-offset: 1px; transform: translateY(-2px); }
 .chart .message { margin: 6px 0; font-size: 14px; }
 .chart .check:disabled { opacity: 0.4; cursor: default; }
+
+/* the crew board: a boat from above with brass and paper name plates */
+.panel.crew { background: #34251a; border-top-color: #c28b55; }
+.crew h2 { margin-bottom: 2px; }
+.crew .sub { margin-bottom: 8px; }
+.crew .boat { display: flex; flex-direction: column; align-items: center; gap: 3px; margin-bottom: 10px; }
+.crew .end { font: 400 12px var(--story); color: #f2d878; }
+.crew .hull { position: relative; width: min(100%, 320px); display: flex; flex-direction: column; gap: 3px; padding: 15px 0 10px; }
+.crew .hull::before { content: ''; position: absolute; top: 0; bottom: 0; left: 46px; right: 46px; border-radius: 50% 50% 26px 26px / 44px 44px 26px 26px; background: linear-gradient(90deg, #6a4430, #a8744a 16%, #bd8856 50%, #a8744a 84%, #6a4430); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+.crew .lane { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; gap: 0; }
+.crew .oar { position: relative; height: 100%; min-height: 34px; }
+.crew .lane.left .oar:first-child::before, .crew .lane.right .oar:last-child::before { content: ''; position: absolute; top: calc(50% - 1.5px); height: 3px; width: 54px; background: #d8c7a0; }
+.crew .lane.left .oar:first-child::before { right: -2px; }
+.crew .lane.right .oar:last-child::before { left: -2px; }
+.crew .lane.left .oar:first-child::after, .crew .lane.right .oar:last-child::after { content: ''; position: absolute; top: calc(50% - 8px); width: 14px; height: 16px; background: #26377a; }
+.crew .lane.left .oar:first-child::after { left: 0; border-radius: 7px 0 0 7px; border-left: 3px solid #d9b45a; }
+.crew .lane.right .oar:last-child::after { right: 0; border-radius: 0 7px 7px 0; border-right: 3px solid #d9b45a; }
+.crew .lane.cox { margin-top: 6px; }
+.crew .plate { position: relative; display: flex; align-items: center; gap: 4px; width: calc(100% - 4px); margin: 0 2px; min-height: 34px; padding: 2px 8px; border-radius: 6px; background: rgba(35, 20, 8, 0.5); border: 1.5px dashed rgba(244, 242, 233, 0.6); }
+.crew .plate b { flex: none; min-width: 2.4em; text-align: left; font: 400 12px var(--ui); }
+.crew .plate span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-align: center; font-size: 12px; color: rgba(244, 242, 233, 0.6); }
+.crew .plate i { flex: none; min-width: 2.4em; text-align: right; font-style: normal; font-size: 9px; opacity: 0.7; }
+.crew .plate.filled { background: #efe7d0; color: #23294a; border: 1.5px solid #efe7d0; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4); }
+.crew .plate.filled span { font: 700 15px var(--story); color: #23294a; }
+.crew .plate.fixed { background: linear-gradient(#ecd9a2, #c7a655); border-color: #8e6f33; color: #2d2005; cursor: default; }
+.crew .plate.fixed span { color: #2d2005; }
+.crew .plate.waiting { border-color: var(--brass); background: rgba(224, 183, 95, 0.45); }
+.crew .facing { margin: 4px 0 0; font-size: 12px; text-align: center; color: rgba(244, 242, 233, 0.7); }
+.crew .peek { display: block; margin: 0 0 6px auto; min-height: 28px; font-size: 12px; color: #f2d878; text-decoration: underline; padding: 2px 4px; }
+.crew .peek:disabled { color: rgba(244, 242, 233, 0.45); text-decoration: none; cursor: default; }
+.crew .peeked { font: 400 13px/1.65 var(--ui); color: #27408a; background: #f4eedc; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+.crew .tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.crew .tag { min-height: 44px; border-radius: 8px; background: #efe7d0; color: #23294a; font: 700 13px var(--story); white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.crew .tag.used { opacity: 0.4; }
+.crew .tag.held { opacity: 1; outline: 3px solid var(--brass); outline-offset: 1px; transform: translateY(-2px); }
+.crew .message { margin: 6px 0; font-size: 14px; }
+.crew .check:disabled { opacity: 0.4; cursor: default; }
+
+/* the cox's view of the river */
+.river { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l)); background: #101b26; opacity: 0; transition: opacity 0.25s; -webkit-user-select: none; user-select: none; }
+.river.open { opacity: 1; }
+.river h2 { font: 700 20px/1.3 var(--story); }
+.river .sub { font-size: 13px; color: var(--chalk-dim); text-align: center; }
+.river canvas { flex: 1; min-height: 0; width: 100%; max-width: 560px; display: block; border-radius: 14px; touch-action: none; }
+.river .call { min-height: 1.6em; font: 700 19px/1.6 var(--story); color: var(--brass); text-align: center; }
+.river .ropes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 560px; }
+.river .rope { min-height: 66px; border-radius: 18px; background: var(--night-soft); border: 2px solid rgba(224, 183, 95, 0.55); font: 700 17px var(--story); touch-action: none; -webkit-touch-callout: none; }
+.river .rope.held { background: var(--brass); color: #241a05; }
+.river .auto { min-height: 36px; border-radius: 10px; font-size: 13px; padding: 0 14px; }
+.river .auto:disabled { opacity: 0.45; }
+.river .arrive { flex: none; max-width: 560px; }
+@media (orientation: landscape) and (min-height: 561px) {
+  .panel.crew { width: min(94%, 780px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; column-gap: 24px; align-content: start; }
+  .crew h2, .crew .sub { grid-column: 1 / -1; }
+  .crew .boat { grid-column: 1; grid-row: 3; margin-bottom: 0; }
+  .crew .side { grid-column: 2; grid-row: 3; align-self: start; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .panel.crew { width: min(94%, 720px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 16px; align-content: start; }
+  .crew h2 { grid-column: 1 / -1; font-size: 17px; margin-bottom: 4px; }
+  .crew .sub { display: none; }
+  .crew .boat { grid-column: 1; grid-row: 2; gap: 1px; margin-bottom: 0; }
+  .crew .hull { gap: 2px; padding: 12px 0 6px; }
+  .crew .oar, .crew .plate { min-height: 24px; }
+  .crew .plate { padding: 0 8px; }
+  .crew .lane.cox { margin-top: 2px; }
+  .crew .side { grid-column: 2; grid-row: 2; align-self: start; }
+  .crew .tag { min-height: 40px; }
+  .river { display: grid; grid-template-columns: minmax(0, 1fr) 230px; grid-template-rows: auto auto 1fr auto auto; column-gap: 14px; row-gap: 6px; }
+  .river canvas { grid-column: 1; grid-row: 1 / -1; height: 100%; max-width: none; }
+  .river h2, .river .sub, .river .call, .river .ropes, .river .auto, .river .arrive { grid-column: 2; }
+  .river h2 { margin-top: 34px; text-align: center; }
+  .river .ropes { grid-template-columns: 1fr; grid-row: 4; gap: 8px; }
+  .river .rope { min-height: 56px; }
+  .river .auto { grid-row: 5; justify-self: center; }
+  .river .arrive { grid-row: 4 / 6; align-self: end; }
+}
 
 @media (max-width: 360px) {
   .panel.chart { padding-left: calc(14px + var(--safe-l)); padding-right: calc(14px + var(--safe-r)); }
