@@ -1,6 +1,6 @@
 // Part 1 pictures and writing, painted onto the room's canvas atlas.
 import { BATANG, DODUM, seeded, wobbly, ring, speckle, star } from '../common/draw.js';
-import { CH1, CH2, CH3, CREW, SCIENTISTS, SKY } from './story.js';
+import { CH1, CH2, CH3, CREW, SCIENTISTS, SKY, GRID, ROME } from './story.js';
 
 /** Jupiter with its four large moons, used on the board and through the telescope. */
 export function jupiterBands(ctx, cx, cy, radius) {
@@ -288,7 +288,7 @@ const LANDS = [
   [86, 50, 56, 22], [78, 22, 11, 13], [106, 14, 11, 11], [134, -25, 19, 13], [46, 24, 11, 9], [140, 38, 4, 7],
 ];
 
-function globeMap(ctx, w, h) {
+export function globeMap(ctx, w, h, grid = true) {
   const r = seeded(29);
   ctx.fillStyle = '#467a99';
   ctx.fillRect(0, 0, w, h);
@@ -306,6 +306,7 @@ function globeMap(ctx, w, h) {
   }
   ctx.fillStyle = '#e6e6de';
   ctx.fillRect(0, Y(-70), w, h - Y(-70));
+  if (!grid) return;
   ctx.strokeStyle = 'rgba(255,255,255,0.25)';
   ctx.lineWidth = 1;
   for (let lon = -180; lon <= 180; lon += 30) ctx.strokeRect(X(lon), 0, 0.5, h);
@@ -889,6 +890,157 @@ export function skyBoard(ctx, w, h, { done = false } = {}) {
   });
 }
 
+/**
+ * The priest's flat map: parchment, rough lands, six by eight squares with a
+ * syllable in each. `trail` draws walked legs, `sel` marks a square and `mark`
+ * is where the walker's pin stands, in canvas pixels.
+ */
+export function priestMapArt(ctx, w, h, { trail = [], sel = null, mark = null } = {}) {
+  globeMap(ctx, w, h, false);
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = '#e9d29c';
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'rgba(244,230,196,0.35)';
+  ctx.fillRect(0, 0, w, h);
+  const cw = w / 8, ch = h / 6;
+  ctx.strokeStyle = 'rgba(90,60,30,0.55)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let c = 1; c < 8; c++) { ctx.moveTo(c * cw, 0); ctx.lineTo(c * cw, h); }
+  for (let r = 1; r < 6; r++) { ctx.moveTo(0, r * ch); ctx.lineTo(w, r * ch); }
+  ctx.stroke();
+  const mid = ([r, c]) => [(c + 0.5) * cw, (r + 0.5) * ch];
+  ctx.strokeStyle = 'rgba(190,50,36,0.8)';
+  ctx.lineWidth = Math.max(2, w / 180);
+  for (const path of trail) {
+    ctx.beginPath();
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      const [ax, ay] = mid(a), [bx, by] = mid(b);
+      if (a[0] === b[0] && Math.abs(a[1] - b[1]) === 4) {
+        // over a pole: out through the edge, back in four columns along
+        const edge = a[0] === 0 ? 0 : h;
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(ax, edge);
+        ctx.moveTo(bx, edge);
+        ctx.lineTo(bx, by);
+      } else if (a[0] === b[0] && Math.abs(a[1] - b[1]) === 7) {
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(a[1] === 7 ? w : 0, ay);
+        ctx.moveTo(b[1] === 7 ? w : 0, by);
+        ctx.lineTo(bx, by);
+      } else {
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+      }
+    }
+    ctx.stroke();
+  }
+  if (sel) {
+    ctx.fillStyle = 'rgba(255,205,60,0.55)';
+    ctx.fillRect(sel[1] * cw + 1, sel[0] * ch + 1, cw - 2, ch - 2);
+    ctx.strokeStyle = '#8a6018';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(sel[1] * cw + 1.5, sel[0] * ch + 1.5, cw - 3, ch - 3);
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  GRID.forEach((row, r) => row.forEach((letter, c) => {
+    const [x, y] = mid([r, c]);
+    const rome = r === ROME[0] && c === ROME[1];
+    ctx.fillStyle = rome ? '#9a2f1e' : '#2f2112';
+    ctx.font = `700 ${Math.min(ch * 0.56, cw * 0.46) * (rome ? 0.78 : 1)}px ${BATANG}`;
+    ctx.fillText(rome ? '★로마' : letter, x, y + 1);
+  }));
+  if (mark) {
+    ctx.fillStyle = '#d64634';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(mark[0] + cw * 0.3, mark[1] - ch * 0.26, Math.max(4, w / 80), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(90,60,30,0.9)';
+  ctx.lineWidth = Math.max(3, w / 120);
+  ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
+  ctx.restore();
+}
+
+/** Fifth fragment's margin: a flat sheet with edges beside a ball without any. */
+export function edgeDoodle(ctx) {
+  const r = seeded(95);
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = '#2b3556';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  wobbly(ctx, [[78, 420], [178, 420], [178, 490], [78, 490], [78, 420]], 2, r);
+  for (const x of [111, 144]) wobbly(ctx, [[x, 422], [x, 488]], 1, r);
+  wobbly(ctx, [[80, 455], [176, 455]], 1, r);
+  wobbly(ctx, ring(284, 455, 38, 38), 2, r);
+  wobbly(ctx, ring(284, 455, 14, 38), 1.5, r);
+  wobbly(ctx, [[247, 455], [321, 455]], 1, r);
+  ctx.strokeStyle = ctx.fillStyle = '#b33a30';
+  // a walk off the sheet stops; a walk round the ball goes on
+  wobbly(ctx, [[128, 468], [128, 506]], 1, r);
+  wobbly(ctx, [[120, 500], [136, 514]], 1, r);
+  wobbly(ctx, [[136, 500], [120, 514]], 1, r);
+  wobbly(ctx, [[284, 470], [292, 500], [312, 506], [332, 482], [330, 446]], 2, r);
+  wobbly(ctx, [[322, 456], [330, 444], [340, 456]], 1, r);
+  ctx.font = `700 26px ${BATANG}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('끝?', 128, 404);
+  ctx.restore();
+}
+
+/** Fifth lesson's board: a chalk globe and the question about its southern end. */
+export function globeBoard(ctx, w, h, { done = false } = {}) {
+  chalkboard(ctx, w, h, 47, (c, r) => {
+    c.textAlign = 'left';
+    c.font = `700 56px ${BATANG}`;
+    c.fillText('우주의 처음', 90, 96);
+    wobbly(c, [[90, 116], [400, 112]], 3, r);
+    c.font = `400 40px ${BATANG}`;
+    ['지도에는 끝이 있다.', '지구에는?', '', '남극보다 남쪽은', '어디일까?'].forEach((line, i) => c.fillText(line, 90, 206 + i * 58));
+    const cx = 1010, cy = 318, R = 214;
+    wobbly(c, ring(cx, cy, R, R), 3, r);
+    for (const rx of [0.35, 0.75]) wobbly(c, ring(cx, cy, R * rx, R), 2, r);
+    wobbly(c, [[cx, cy - R], [cx, cy + R]], 2, r);
+    for (const dy of [-0.55, 0, 0.55]) {
+      const half = Math.sqrt(1 - dy * dy) * R;
+      wobbly(c, [[cx - half, cy + dy * R], [cx, cy + dy * R + 12], [cx + half, cy + dy * R]], 2, r);
+    }
+    c.fillStyle = c.strokeStyle = '#f2d878';
+    for (const [y, label] of [[cy - R, '북극'], [cy + R, '남극']]) {
+      c.beginPath();
+      c.arc(cx, y, 10, 0, Math.PI * 2);
+      c.fill();
+      c.font = `700 34px ${BATANG}`;
+      c.textAlign = 'left';
+      c.fillText(label, cx + 22, y + (y < cy ? -6 : 34));
+    }
+    // a walker's path down to the pole and, dotted, on past it
+    c.lineWidth = 6;
+    wobbly(c, [[cx + 6, cy - 40], [cx + 8, cy + 90], [cx + 2, cy + R - 14]], 2, r);
+    wobbly(c, [[cx - 8, cy + R - 40], [cx + 2, cy + R - 14], [cx + 16, cy + R - 40]], 1, r);
+    c.setLineDash([14, 16]);
+    wobbly(c, [[cx - 4, cy + R + 14], [cx - 70, cy + R + 40], [cx - 148, cy + R - 4]], 2, r);
+    c.setLineDash([]);
+    c.font = `700 64px ${BATANG}`;
+    c.fillText('?', cx - 208, cy + R + 4);
+    if (done) {
+      // low on the left, clear of the teacher's computer
+      c.fillStyle = c.strokeStyle = '#f2d878';
+      c.font = `700 60px ${BATANG}`;
+      c.textAlign = 'left';
+      c.fillText('가장자리는 없다', 90, 548);
+      wobbly(c, [[90, 570], [540, 564]], 3, r);
+    }
+  });
+}
+
 /** The coach's clipboard on the front desk: only the shape of writing. */
 export function clipboardSheet(ctx, w, h) {
   const r = seeded(92);
@@ -919,5 +1071,6 @@ export const PAINTERS = {
   dials: (ctx, w, h) => dials(ctx, w, h, '00000000'),
   notes,
   clipboard: clipboardSheet,
+  priestMap: (ctx, w, h) => priestMapArt(ctx, w, h),
   ...Object.fromEntries(SCIENTISTS.map((card) => [`sci-${card.id}`, (ctx, w, h) => sciCard(ctx, w, h, card)])),
 };

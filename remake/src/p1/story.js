@@ -346,7 +346,7 @@ export const CH4 = {
   heading: '네 번째 조각',
   title: '한 점에 대한 연구',
   startTip: '일기장의 새 장을 읽어 보세요.',
-  doneTip: '다음 조각은 만들고 있어요.',
+  doneTip: '일기장의 다음 장을 넘겨 보세요.',
   pages: {
     left: ['네 번째 조각', '', '별이 무너지면', '끝내 한 점이', '된다는 증명이', '나왔다.', '그 필름을', '거꾸로 돌리면', '어떻게 될까?'],
     right: ['은하들은 지금', '서로 멀어진다.', '되감으면', '가까워진다.', '모두 같은 때에', '한곳에 모인다면', '우주에도', '첫날이 있다.'],
@@ -420,9 +420,9 @@ export const CH4 = {
   },
   done: {
     title: '네 번째 조각을 마쳤어요',
-    body: '다음 조각 “낯선 지도”는 만들고 있어요.\n문제의 흐름이 자연스러웠는지 알려 주세요.',
+    body: '일기장의 다음 장에 다섯 번째 조각이 적혀 있어요.',
+    next: '다음 장 넘기기',
     stay: '더 둘러보기',
-    again: '처음부터 다시',
   },
 };
 
@@ -430,3 +430,139 @@ export const CH4 = {
 export function checkSpeeds(speeds) {
   return SKY.map(({ id }) => ((Number(speeds[id]) || 0) * 7 + 3) % 17).join('.') === '14.5.11.2.15';
 }
+
+/**
+ * The priest's map: six rows of latitude (north to south) by eight columns of
+ * longitude (from 180° west). A syllable lies in every square.
+ */
+export const GRID = [
+  ['하', '늘', '별', '빛', '길', '문', '밤', '는'],
+  ['숨', '꿈', '돌', '는', '', '물', '가', '불'],
+  ['흙', '바', '람', '새', '꽃', '눈', '비', '해'],
+  ['달', '산', '강', '들', '숲', '섬', '장', '글'],
+  ['리', '말', '자', '손', '발', '집', '방', '리'],
+  ['책', '없', '점', '다', '선', '없', '자', '다'],
+];
+export const ROME = [1, 4];
+
+/** Where each leg of the priest's walk starts from the last, and how it goes. */
+export const LEGS = [
+  [['E', 2]],
+  [['S', 2]],
+  [['S', 4]],
+  [['W', 3]],
+  [['N', 6]],
+  [['E', 2], ['S', 5]],
+  [['S', 1], ['E', 2]],
+];
+
+const BACK = { N: 'S', S: 'N', E: 'W', W: 'E' };
+
+/** One square on: over a pole you keep walking, down the other side of the world. */
+export function stride([row, col], heading) {
+  if (heading === 'E') return [[row, (col + 1) % 8], heading];
+  if (heading === 'W') return [[row, (col + 7) % 8], heading];
+  const next = row + (heading === 'S' ? 1 : -1);
+  if (next >= 0 && next <= 5) return [[next, col], heading];
+  return [[row, (col + 4) % 8], BACK[heading]];
+}
+
+/** Every square a leg passes through, the start included. */
+export function walkLeg(from, leg) {
+  const path = [from];
+  let at = from;
+  for (const [way, count] of leg) {
+    let heading = way;
+    for (let i = 0; i < count; i++) {
+      [at, heading] = stride(at, heading);
+      path.push(at);
+    }
+  }
+  return path;
+}
+
+/** The same leg for someone who thinks the map's edge is the world's edge. */
+export function walkFlat(from, leg) {
+  let [row, col] = from;
+  for (const [way, count] of leg) {
+    if (way === 'E') col = Math.min(7, col + count);
+    if (way === 'W') col = Math.max(0, col - count);
+    if (way === 'S') row = Math.min(5, row + count);
+    if (way === 'N') row = Math.max(0, row - count);
+  }
+  return [row, col];
+}
+
+export const CH5 = {
+  n: 5,
+  heading: '다섯 번째 조각',
+  title: '낯선 지도',
+  startTip: '일기장의 새 장을 읽어 보세요.',
+  doneTip: '다음 조각은 만들고 있어요.',
+  pages: {
+    left: ['다섯 번째 조각', '', '여섯 해 만에', '다시 로마.', '이번엔 우주의', '처음을 말하는', '모임이었다.'],
+    right: ['신부님이 준', '낯선 지도.', '납작하고', '네모나다.', '그런데 지구는', '그렇지 않다.'],
+  },
+  diaryTitle: '다섯 번째 조각 · 낯선 지도',
+  diary: [
+    '1981년 10월 3일',
+    '여섯 해 전 교황청에서 메달을 받았던 로마에 다시 왔다. 우주의 처음을 이야기하는 모임이었고, 마지막 날에는 교황을 뵈었다.',
+    '교황께서는 처음 뒤의 우주는 얼마든지 연구하되, 처음 그 자체는 캐묻지 말라고 하셨다.',
+    '나는 방금 그 처음에 가장자리가 없을지도 모른다고 발표하고 나온 참이었다. 갈릴레이처럼 되고 싶지는 않아서 조용히 있었다.',
+    '나오는 길에 신부님 한 분이 낯선 지도를 건넸다. “이 길을 따라 일곱 걸음을 모으게.”',
+    '추신. 지도는 납작하고 네모나다. 지구는 그렇지 않다.',
+  ],
+  note: {
+    title: '신부의 쪽지',
+    sign: '신부',
+    lines: [
+      '로마에서 떠나게. 한 칸이 한 걸음일세.',
+      '동·서·남·북은 나침반의 방향일세.',
+      '걷다가 극에 닿아도 멈추지 말게. 가던 대로 곧장 넘어가게.',
+      '일곱 번 닿는 곳의 글자를 이으면 한 마디가 되네.',
+    ],
+  },
+  globe: { action: '지도 펴고 걷기', look: '교탁 위의 지구본. 남극까지 돌아가요.', arrived: '일곱 걸음을 마친 지구본.', pick: '별 줍기', done: '남극에 별 자국이 남은 지구본.' },
+  board: '분필 지구 그림. “남극보다 남쪽은 어디일까?”',
+  boardDone: '분필 지구 그림. 곁에 “가장자리는 없다”라고 적혀 있어요.',
+  walk: {
+    label: '낯선 지도',
+    title: '낯선 지도',
+    legs: ['로마에서 동쪽으로 2칸', '남쪽으로 2칸', '남쪽으로 4칸', '서쪽으로 3칸', '북쪽으로 6칸', '동쪽 2칸, 이어서 남쪽 5칸', '남쪽 1칸, 이어서 동쪽 2칸'],
+    leg: (i, text) => `${'①②③④⑤⑥⑦'[i]} ${text}`,
+    how: '닿을 칸을 지구본이나 지도에서 누르고 확인해요.',
+    unread: '먼저 앞자리에 놓인 낯선 지도를 살펴보세요.',
+    rome: '로마',
+    north: '북극',
+    south: '남극',
+    drag: '지구본은 끌어서 돌려요.',
+    here: '여기!',
+    wrong: '신부: “그 자리가 아니네.”',
+    edge: '신부: “지도의 끝은 세상의 끝이 아닐세. 지구본을 돌려 보게.”',
+    help: '대신 걷기',
+    won: '“가장자리는 없다”',
+    next: '별 줍기',
+    reread: '쪽지 다시 보기',
+  },
+  hints: [
+    '지도 책상의 쪽지를 읽고, 교탁의 지구본을 돌려 보게. 동서남북을 한 칸씩 세면 되네.',
+    '지도 아래 끝에서 남쪽으로 한 걸음 더 가면, 네 칸 옆 줄로 건너가 거꾸로 올라오게 되네. 북쪽 끝도 마찬가지일세.',
+    '지구본을 보며 한 칸씩 짚게. 두 번 틀리면 내가 대신 걸어 줄 수도 있네.',
+  ],
+  reward: {
+    title: '다섯 번째 조각을 찾았어요',
+    body: [
+      '일곱 글자를 모두 줍자 지구본이 스르르 돌더니, 남극에서 황동 별 하나가 떨어졌습니다.',
+      '“남극보다 남쪽은 없다.\n그래도 거기가 끝은 아니었다.”',
+      '별 뒷면에는 글자 하나가 새겨져 있어요.',
+    ],
+    letter: 'N',
+    ok: '별 간직하기',
+  },
+  done: {
+    title: '다섯 번째 조각을 마쳤어요',
+    body: '다음 조각 “새로운 책의 제목”은 만들고 있어요.\n문제의 흐름이 자연스러웠는지 알려 주세요.',
+    stay: '더 둘러보기',
+    again: '처음부터 다시',
+  },
+};

@@ -69,6 +69,11 @@ export function build() {
     b.hotspot('balloon', () => P.balloonSkin(b, [1.56, 0.755, 1.52]), 0.02);
   });
   b.group('balloonRing', [1.56, 0.74, 1.52], () => P.balloonRing(b, [1.56, 0.74, 1.52]));
+  // the fifth: the priest's map on that desk, and a star under the teacher's globe
+  b.group('priestMap', [1.55, 0.74, 1.53], () => {
+    b.hotspot('priestMap', () => P.priestMap(b, [1.55, 0.74, 1.53], 0.09), 0.03);
+  });
+  b.group('globeStar', [4.55, 0.926, 0.63], () => P.globeStar(b, [4.55, 0.926, 0.63]));
   P.diary(b, [1.53, 0.74, 2.73], 0.06);
   P.lockBox(b, [3.02, 0.74, 2.68], -0.1);
   P.lyingBook(b, [1.5, 0.74, 4.06], 0.4, [0.2, 0.03, 0.15], C.yellowbook);

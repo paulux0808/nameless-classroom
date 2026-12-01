@@ -10,8 +10,9 @@ import { one, repaintDials } from './chapters/one.js';
 import { two, readNote, FRIENDS } from './chapters/two.js';
 import { three, readCoach } from './chapters/three.js';
 import { four } from './chapters/four.js';
+import { five } from './chapters/five.js';
 
-const CHAPTERS = [one, two, three, four];
+const CHAPTERS = [one, two, three, four, five];
 const chapter = (g) => CHAPTERS[g.state.chapter - 1];
 const pointer = (name) => (g) => (chapter(g).pointers.includes(name) ? ['home'] : []);
 
@@ -34,6 +35,8 @@ function dress(g) {
   g.world.groups.crew.visible = g.state.crewSet || solved(g, 3);
   g.world.groups.balloon.visible = g.world.groups.balloonRing.visible = g.state.chapter === 4;
   g.world.groups.boxStar.visible = !solved(g, 1);
+  g.world.groups.priestMap.visible = g.state.chapter === 5;
+  g.world.groups.globeStar.visible = false; // it only shows while it is falling
   g.updateBars();
   g.placeMarkers();
   g.invalidate();
@@ -105,7 +108,20 @@ const things = {
     when: (g) => g.state.chapter === 4,
     act: (g) => chapter(g).balloon?.act(g),
   },
-  teacher: { from: pointer('teacher'), offset: [-0.1, 0.03, 0] },
+  priestMap: {
+    title: '낯선 지도',
+    from: pointer('priestMap'),
+    when: (g) => g.state.chapter === 5,
+    seen: (g) => g.state.priest,
+    act: (g) => chapter(g).priestMap?.act(g),
+  },
+  teacher: {
+    from: pointer('teacher'),
+    offset: [-0.1, 0.03, 0],
+    action: (g) => chapter(g).teacher?.action(g) ?? null,
+    caption: (g) => chapter(g).teacher?.caption(g) ?? TEXT.looks.teacher,
+    act: (g) => chapter(g).teacher?.act(g, steps(g)),
+  },
   stars: { from: pointer('stars'), flat: true },
   sweets: { act: () => UI.toast(TEXT.looks.sweets) },
   ...Object.fromEntries(FRIENDS.map((friend) => [`note-${friend.id}`, {
@@ -138,6 +154,8 @@ const blank = () => ({
   sky: {},
   speeds: {},
   rewound: false,
+  priest: false,
+  walked: 0,
 });
 
 const digitsOk = (d) => Array.isArray(d) && d.length === 8;

@@ -188,7 +188,9 @@ export function globe(b, [x, y, z]) {
     b.add(lathe([[0, 0], [0.085, 0], [0.085, 0.012], [0.06, 0.024], [0.018, 0.03], [0.012, 0.07], [0, 0.072]], 28), { mat: 'wood', color: C.walnut });
     const tilt = 0.41;
     b.at({ pos: [0, 0.2, 0], rot: [0, 0, tilt] }, () => {
-      b.art('globe', 0, 0, [512, 256], { geometry: sphere(0.115, 40, 28), albedo: albedoOf(C.ocean), density: 1.2 });
+      b.group('globeBall', [0, 0, 0], () => {
+        b.art('globe', 0, 0, [512, 256], { geometry: sphere(0.115, 40, 28), albedo: albedoOf(C.ocean), density: 1.2 });
+      });
       b.add(torus(0.132, 0.007, 8, 48, Math.PI), { ...brass, rot: [0, 0, -Math.PI / 2] });
       for (const s of [-1, 1]) b.add(puck(0.01, 0.022, 0.003, 10), { ...brass, pos: [0, s * 0.123 - 0.011, 0] });
     });
@@ -288,6 +290,17 @@ export function pendantLamp(b, [x, y, z]) {
   b.light({ pos: [x, y + 0.02, z], radius: 0.04, color: [1.0, 0.72, 0.44].map((v) => v * 2.4) });
 }
 
+function starShape(outer = 0.04, inner = 0.017) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 + Math.PI / 2, r = i % 2 ? inner : outer;
+    if (i) shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    else shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  shape.closePath();
+  return shape;
+}
+
 export function lockBox(b, [x, y, z], ry = 0) {
   const w = 0.3, h = 0.11, d = 0.19;
   const wood = { mat: 'wood', color: C.walnut, jitter: 0.01 };
@@ -309,13 +322,7 @@ export function lockBox(b, [x, y, z], ry = 0) {
       b.add(rbox(0.234, 0.05, 0.007, 0.003), { ...brass, pos: [0, 0.056, d / 2 + 0.002] });
       b.art('dials', 0.216, 0.034, [432, 68], { pos: [0, 0.056, d / 2 + 0.0062], albedo: albedoOf('#2a241c'), density: 2 });
       // what waits inside
-      const star = new THREE.Shape();
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2 + Math.PI / 2, rr = i % 2 ? 0.017 : 0.04;
-        if (i) star.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-        else star.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      }
-      star.closePath();
+      const star = starShape();
       // the star itself can be taken out, so it leaves no baked shadow behind
       b.group('boxStar', [-0.055, 0.03, 0.005], () => {
         b.add(slab(star, 0.012, 0.003), { ...brass, color: '#e0bc62', pos: [-0.055, 0.03, 0.005], rot: [-Math.PI / 2, 0, 0.2], occlude: false });
@@ -512,4 +519,30 @@ export function balloonRing(b, [x, y, z]) {
     const a = (i / 3) * Math.PI * 2 + 0.4;
     b.add(bar(V3(x + Math.cos(a) * 0.042, y + 0.02, z + Math.sin(a) * 0.042), V3(x + Math.cos(a) * 0.062, y + 0.002, z + Math.sin(a) * 0.062), 0.0045, 8), brass);
   }
+}
+
+// -------------------------------------------------------- fifth fragment ----
+/** The star the desk globe lets go of; it rests in front of the stand. */
+export function globeStar(b, [x, y, z]) {
+  b.add(slab(starShape(0.036, 0.015), 0.012, 0.003), { ...brass, color: '#e0bc62', pos: [x, y, z], rot: [-Math.PI / 2, 0, 0.35], occlude: false });
+}
+
+/** The priest's flat map and a little compass; shown only in the fifth chapter. */
+export function priestMap(b, [x, y, z], ry = 0) {
+  const soft = { occlude: false };
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    b.add(box(0.356, 0.003, 0.27), { color: '#c9ad74', pos: [0, 0.0015, 0], ...soft });
+    b.art('priestMap', 0.34, 0.255, [480, 360], { pos: [0, 0.0034, 0], rot: [-Math.PI / 2, 0, 0], albedo: albedoOf('#d9c391'), density: 2, ...soft });
+    const at = [0.212, 0, 0.1];
+    b.add(puck(0.036, 0.013, 0.004, 28), { ...brass, pos: at, ...soft });
+    b.add(circle(0.029, 28), { color: C.white, pos: [at[0], 0.0134, at[2]], rot: [-Math.PI / 2, 0, 0], ...soft });
+    for (const [color, dir] of [['#b3372a', -1], ['#2c3547', 1]]) {
+      const needle = new THREE.Shape();
+      needle.moveTo(-0.005, 0);
+      needle.lineTo(0, dir * 0.025);
+      needle.lineTo(0.005, 0);
+      needle.closePath();
+      b.add(slab(needle, 0.0016, 0), { color, pos: [at[0], 0.0148, at[2]], rot: [-Math.PI / 2, 0, 0.6], ...soft });
+    }
+  });
 }
