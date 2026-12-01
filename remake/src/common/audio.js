@@ -1,0 +1,62 @@
+// Tiny synthesised sound effects; no audio files.
+let ctx = null;
+let enabled = true;
+
+export function setSound(on) {
+  enabled = on;
+}
+
+/** Browsers only allow audio after a touch, so call this from input handlers. */
+export function wake() {
+  if (!enabled) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!ctx) ctx = new Ctx();
+  if (ctx.state === 'suspended') ctx.resume();
+}
+
+function tone(freq, { at = 0, length = 0.2, type = 'sine', gain = 0.08, slide = 0 } = {}) {
+  const t = ctx.currentTime + at;
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + length);
+  amp.gain.setValueAtTime(0.0001, t);
+  amp.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  osc.connect(amp).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + length + 0.02);
+}
+
+function rustle({ at = 0, length = 0.18, freq = 2400, gain = 0.07, q = 0.8 } = {}) {
+  const t = ctx.currentTime + at;
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  const amp = ctx.createGain();
+  amp.gain.value = gain;
+  src.connect(filter).connect(amp).connect(ctx.destination);
+  src.start(t);
+}
+
+const SOUNDS = {
+  tap: () => tone(520, { length: 0.09, gain: 0.035, slide: 160 }),
+  page: () => { rustle({ length: 0.22 }); rustle({ at: 0.08, length: 0.16, freq: 3600, gain: 0.045 }); },
+  dial: () => rustle({ length: 0.035, freq: 4200, gain: 0.12, q: 3 }),
+  deny: () => { tone(150, { length: 0.14, type: 'triangle', gain: 0.1 }); tone(118, { at: 0.1, length: 0.18, type: 'triangle', gain: 0.1 }); },
+  open: () => { rustle({ length: 0.07, freq: 900, gain: 0.2, q: 4 }); tone(180, { at: 0.06, length: 0.35, type: 'triangle', gain: 0.07, slide: 90 }); },
+  chime: () => [659.25, 830.61, 987.77, 1318.5].forEach((f, i) => tone(f, { at: i * 0.12, length: 0.9, gain: 0.055 })),
+};
+
+export function play(name) {
+  if (!enabled || !ctx || ctx.state !== 'running') return;
+  SOUNDS[name]?.();
+}

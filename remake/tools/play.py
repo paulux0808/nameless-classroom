@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""Play fragment one of Part 1 through with real taps. usage: play.py URL OUTDIR [shape]"""
+import os, sys, time
+from playwright.sync_api import sync_playwright
+
+url, out = sys.argv[1], sys.argv[2]
+os.makedirs(out, exist_ok=True)
+shape = sys.argv[3] if len(sys.argv) > 3 else "portrait"
+SIZES = {"portrait": (390, 780), "landscape": (780, 360), "small": (320, 568), "tablet": (1024, 720)}
+ARGS = ["--use-angle=swiftshader", "--use-gl=angle", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+w, h = SIZES[shape]
+CARDS = ["newton", "archimedes", "abel", "einstein", "galilei", "gauss"]
+failed = []
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=ARGS)
+    ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, has_touch=True, is_mobile=True)
+    page = ctx.new_page()
+
+    def until(js_expr, timeout=90000):
+        # poll from outside: wait_for_function would need eval, which a strict policy forbids
+        end = time.time() + timeout / 1000
+        while time.time() < end:
+            if page.evaluate(js_expr):
+                return
+            page.wait_for_timeout(150)
+        raise TimeoutError(js_expr)
+
+    problems = []
+    page.on("console", lambda m: problems.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") and "GPU stall" not in m.text and "KHR_parallel" not in m.text else None)
+    page.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
+    page.goto(url + "?debug=1")
+    until("window.__nc !== undefined")
+    js = page.evaluate
+    shot = lambda n: page.screenshot(path=f"{out}/{shape}-{n}.png")
+    wait = page.wait_for_timeout
+    name = lambda: js("window.__nc.rig.name")
+    panels = lambda: page.locator(".panel, .scope").count()
+
+    def settle():
+        until("window.__nc.rig.flight === null", 20000)
+        wait(500)
+
+    def check(label, ok, extra=""):
+        print(("PASS " if ok else "FAIL ") + label + (f"  [{extra}]" if extra else ""))
+        if not ok:
+            failed.append(label)
+
+    def screen_of(thing):
+        return js(f"window.__nc.screenOf('{thing}')")
+
+    def tap_thing(thing):
+        pt = screen_of(thing)
+        page.touchscreen.tap(pt["x"], pt["y"])
+        wait(150)
+        settle()
+
+    def tap_button(selector):
+        page.locator(selector).first.tap()
+        wait(450)
+
+    def gone():
+        # sheets fade out; on slow software rendering that can outlast a fixed wait
+        until("document.querySelectorAll('.panel, .scope').length === 0", 15000)
+
+    def tap_marker(label):
+        page.locator(".marker:not([hidden])", has_text=label).first.tap()
+        wait(150)
+        settle()
+
+    shot("00-intro")
+    check("intro names the part", "네임리스 클래스룸" in page.locator(".panel h1").inner_text())
+    tap_button(".panel button.primary")
+    wait(600)
+    shot("01-home")
+    for thing in ["diary", "box", "telescope", "board", "stars", "teacher", "frames"]:
+        pt = screen_of(thing)
+        if not (pt["front"] and 0 < pt["x"] < w and 0 < pt["y"] < h):
+            print(f"  ({thing} is off screen from home)")
+            continue
+        got = js(f"window.__nc.pickAt({pt['x']}, {pt['y']})")
+        check(f"pick {thing}", got == thing, f"got {got}")
+
+    # box before the diary: nudged to read it first
+    tap_thing("box")
+    check("tap box flies to box", name() == "box", name())
+    tap_button("#action")
+    tap_button(".panel button.primary")
+    msg = page.locator(".panel .message").inner_text()
+    check("untouched diary gets its own message", "일기를 읽어" in msg, msg)
+    tap_button(".panel .close")
+    gone()
+    # tapping the box itself must open the lock without the same tap pressing anything in it
+    tap_thing("box")
+    wait(600)
+    digits = "".join(page.locator(".digit").all_inner_texts())
+    check("tapping the box opens the lock untouched", page.locator(".panel.lock").count() == 1 and digits == "00000000", f"{page.locator('.panel.lock').count()} {digits}")
+    tap_button(".panel .close")
+    gone()
+    tap_button("#back")
+    settle()
+
+    tap_thing("diary")
+    check("tap diary flies to diary", name() == "diary", name())
+    shot("02-diary-view")
+    tap_button("#action")
+    shot("03-diary-sheet")
+    check("diary sheet open", page.locator(".panel.notebook").count() == 1)
+    tap_button(".panel .close")
+    gone()
+    check("diary sheet closed", panels() == 0)
+    tap_button("#back")
+    settle()
+    check("back returns home", name() == "home", name())
+
+    tap_thing("telescope")
+    check("tap telescope", name() == "telescope", name())
+    shot("04-telescope")
+    tap_button("#action")
+    wait(300)
+    shot("05-eyepiece")
+    check("eyepiece open", page.locator(".scope").count() == 1)
+    tap_button(".scope button.primary")
+    gone()
+    check("eyepiece closed", panels() == 0)
+    tap_button("#back")
+    settle()
+
+    tap_marker("과학자 액자")
+    check("frames pointer flies to frames", name() == "frames", name())
+    shot("06-frames")
+    for card in CARDS:
+        pt = screen_of(f"sci-{card}")
+        got = js(f"window.__nc.pickAt({pt['x']}, {pt['y']})")
+        check(f"pick card {card}", got == f"sci-{card}" and 0 < pt["x"] < w and 0 < pt["y"] < h, f"got {got} at {pt['x']:.0f},{pt['y']:.0f}")
+    tap_thing("sci-galilei")
+    check("tap card opens it", page.locator(".panel.card").count() == 1)
+    shot("07-card-galilei")
+    box_ = page.locator(".panel.card canvas").bounding_box()
+    check("card fits the screen", box_["y"] >= 0 and box_["y"] + box_["height"] <= h + 1, f"{box_}")
+    tap_button(".panel .close")
+    gone()
+    tap_thing("sci-gauss")
+    check("second card opens", page.locator(".panel.card").count() == 1)
+    shot("08-card-gauss")
+    page.go_back()
+    wait(500)
+    gone()
+    check("browser back closes the card", panels() == 0 and name() == "frames", f"{panels()} {name()}")
+    page.go_back()
+    wait(200)
+    settle()
+    check("browser back returns home", name() == "home", name())
+
+    tap_thing("box")
+    shot("09-box")
+    tap_button("#action")
+    shot("10-lock")
+
+    def dial(target):
+        for i, d in enumerate(target):
+            for _ in range(15):
+                cur = int(page.locator(".digit").nth(i).inner_text())
+                if cur == d:
+                    break
+                up = (d - cur) % 10 <= 5
+                page.locator(".dial").nth(i).locator(".step").nth(0 if up else 1).tap()
+
+    dial([1, 6, 4, 2, 0, 1, 0, 8])
+    tap_button(".panel button.primary")
+    msg = page.locator(".panel .message").inner_text()
+    check("death day gets its own message", "마지막 날" in msg, msg)
+    dial([1, 9, 4, 2, 0, 1, 0, 9])
+    tap_button(".panel button.primary")
+    msg = page.locator(".panel .message").inner_text()
+    check("wrong date refused", "꿈쩍" in msg, msg)
+    dial([1, 9, 4, 2, 0, 1, 0, 8])
+    page.locator(".panel button.primary").first.tap()
+    wait(420)
+    shot("11-lid-moving")
+    page.wait_for_selector(".panel.reward", timeout=30000)
+    wait(900)
+    shot("12-reward")
+    tap_button(".panel.reward button.primary")
+    page.wait_for_selector(".panel.intro", timeout=15000)
+    wait(500)
+    shot("13-done")
+    preview = page.get_by_role("button", name="마지막 기록 미리 보기 (스포일러)")
+    check("done offers the record preview", preview.count() == 1)
+    preview.tap()
+    wait(300)
+    check("preview needs a second press", page.locator(".panel.record").count() == 0)
+    page.get_by_role("button", name="한 번 더 누르면 정체가 보여요").tap()
+    wait(600)
+    check("record opens", page.locator(".panel.record").count() == 1)
+    shot("14-record-top")
+    js("(() => { const p = document.querySelector('.panel.record'); p.scrollTop = p.scrollHeight * 0.45; })()")
+    wait(300)
+    shot("15-record-middle")
+    js("(() => { const p = document.querySelector('.panel.record'); p.scrollTop = p.scrollHeight; })()")
+    wait(300)
+    shot("16-record-end")
+    check("record lists eight fragments", page.locator(".record .motifs li").count() == 8)
+    tap_button(".panel.record button.primary")
+    gone()
+    check("record closes", panels() == 0)
+    saved = js("localStorage.getItem('nameless.p1.v1')")
+    check("progress saved", '"collected":true' in (saved or ""), saved)
+    shot("17-box-open")
+
+    tap_button("#hint")
+    tap_button(".panel button.primary")
+    tap_button(".panel button.primary")
+    shot("18-hint3")
+    tap_button(".panel .close")
+    tap_button("#back")
+    settle()
+
+    # drag to look around, which must not count as a tap
+    before = js("window.__nc.rig.yaw")
+    client = ctx.new_cdp_session(page)
+
+    def touch(kind, x, y):
+        client.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if kind == "touchEnd" else [{"x": x, "y": y}]})
+
+    touch("touchStart", w * 0.7, h * 0.55)
+    for k in range(1, 9):
+        touch("touchMove", w * 0.7 - k * 14, h * 0.55)
+    touch("touchEnd", 0, 0)
+    wait(500)
+    after = js("window.__nc.rig.yaw")
+    check("drag looks around without navigating", abs(after - before) > 0.05 and name() == "home", f"yaw {before:.2f}->{after:.2f} view {name()}")
+    shot("19-dragged")
+
+    tap_button("#menu")
+    shot("20-menu")
+    check("menu offers the record preview", page.get_by_role("button", name="마지막 기록 미리 보기 (스포일러)").count() == 1)
+    page.get_by_role("button", name="이 휴대폰에서 성능 재 보기").tap()
+    until("document.getElementById('toast').textContent.includes('초당')", 60000)
+    print("measure:", page.locator("#toast").inner_text())
+    wait(1500)
+    js("(() => { window.__frames = window.__nc.renderer.info.render.frame; })()")
+    wait(2500)
+    drawn = js("window.__nc.renderer.info.render.frame - window.__frames")
+    check("idle draws almost nothing (the wall clock may tick once)", drawn <= 1, f"{drawn} frames in 2.5 s")
+
+    page.reload()
+    until("window.__nc !== undefined")
+    wait(600)
+    labels = page.locator(".panel button").all_inner_texts()
+    check("resume offered after reload", "이어서 하기" in labels, str(labels))
+    tap_button(".panel button.primary")
+    check("box stays open after reload", js("window.__nc.state().opened") is True)
+    shot("21-reload")
+    for line in problems[:20]:
+        print("  ", line[:300])
+    print(f"problems: {len(problems)}  failed: {len(failed)}")
+    browser.close()
+sys.exit(1 if failed or problems else 0)

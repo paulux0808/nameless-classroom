@@ -1,0 +1,557 @@
+// Part 1 pictures and writing, painted onto the room's canvas atlas.
+import { BATANG, DODUM, seeded, wobbly, ring, speckle, star } from '../common/draw.js';
+import { PAGE_LEFT, PAGE_RIGHT, SCIENTISTS } from './story.js';
+
+/** Jupiter with its four large moons, used on the board and through the telescope. */
+export function jupiterBands(ctx, cx, cy, radius) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = '#e8d2ab';
+  ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  const bands = [[-0.62, 0.13, '#c79c72'], [-0.3, 0.16, '#b7825c'], [0.02, 0.08, '#efe1c4'], [0.28, 0.18, '#bd8a62'], [0.66, 0.12, '#c9a27c']];
+  for (const [y, h, color] of bands) {
+    ctx.fillStyle = color;
+    ctx.fillRect(cx - radius, cy + y * radius - (h * radius) / 2, radius * 2, h * radius);
+  }
+  ctx.fillStyle = '#a65a43';
+  ctx.beginPath();
+  ctx.ellipse(cx + radius * 0.36, cy + radius * 0.29, radius * 0.17, radius * 0.09, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const shade = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.35, radius * 0.1, cx, cy, radius);
+  shade.addColorStop(0, 'rgba(255,255,255,0.14)');
+  shade.addColorStop(0.7, 'rgba(0,0,0,0)');
+  shade.addColorStop(1, 'rgba(40,20,10,0.45)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  ctx.restore();
+}
+
+function board(ctx, w, h) {
+  const r = seeded(41);
+  ctx.fillStyle = '#2d5041';
+  ctx.fillRect(0, 0, w, h);
+  // eraser clouds
+  for (let i = 0; i < 70; i++) {
+    const x = r() * w, y = r() * h, rx = 60 + r() * 200, ry = 18 + r() * 55;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((r() - 0.5) * 0.5);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, `rgba(225,235,225,${0.018 + r() * 0.03})`);
+    g.addColorStop(1, 'rgba(225,235,225,0)');
+    ctx.scale(1, ry / rx);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  const chalk = document.createElement('canvas');
+  chalk.width = w;
+  chalk.height = h;
+  const c = chalk.getContext('2d');
+  c.strokeStyle = c.fillStyle = '#f1efe4';
+  c.lineWidth = 5;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // the drawing on the left: a striped world and four small companions
+  const cx = 360, cy = 300;
+  wobbly(c, ring(cx, cy, 118, 112), 3, r);
+  for (const dy of [-58, -18, 26, 66]) {
+    const half = Math.sqrt(118 * 118 - dy * dy) - 6;
+    wobbly(c, [[cx - half, cy + dy], [cx, cy + dy + 8], [cx + half, cy + dy]], 3, r);
+  }
+  for (const [x, y] of [[132, 312], [190, 298], [556, 296], [662, 284]]) {
+    c.beginPath();
+    c.arc(x, y, 13, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.font = `700 62px ${BATANG}`;
+  c.textAlign = 'center';
+  c.fillText('1610년 1월', cx, 106);
+  c.font = `400 46px ${BATANG}`;
+  c.fillText('작은 별 넷이 곁을 맴돌았다', cx, 498);
+
+  // the lesson on the right
+  c.textAlign = 'left';
+  c.font = `700 58px ${BATANG}`;
+  c.fillText('오늘의 질문', 840, 130);
+  wobbly(c, [[838, 156], [1130, 150]], 3, r);
+  c.font = `400 48px ${BATANG}`;
+  c.fillText('누가 가장 먼저 보았을까?', 840, 244);
+  c.fillStyle = '#f2d878';
+  c.fillText('숙제: 벽의 액자를', 840, 330);
+  c.fillText('끝까지 읽어 올 것', 840, 398);
+  c.strokeStyle = '#f2d878';
+  star(c, 1350, 520, 44);
+  c.stroke();
+  c.strokeStyle = '#f1efe4';
+  wobbly(c, [[1190, 560], [1290, 536]], 3, r);
+  c.fillStyle = 'rgba(241,239,228,0.4)';
+  c.font = `400 30px ${DODUM}`;
+  c.fillText('주번: 창문 닫고 갈 것', 1100, 604);
+
+  // chalk grain: nibble tiny holes out of the strokes
+  c.globalCompositeOperation = 'destination-out';
+  speckle(c, w, h, 26000, ['rgba(0,0,0,0.75)', 'rgba(0,0,0,0.4)'], 2.6, r);
+  ctx.drawImage(chalk, 0, 0);
+  speckle(ctx, w, h, 2400, ['rgba(240,240,230,0.13)'], 2, r);
+}
+
+function clockFace(ctx, w, h) {
+  const cx = w / 2, cy = h / 2, R = w / 2;
+  ctx.fillStyle = '#f4eee0';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = ctx.fillStyle = '#2b2a28';
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2, long = i % 5 === 0;
+    ctx.lineWidth = long ? 7 : 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.sin(a) * R * 0.93, cy - Math.cos(a) * R * 0.93);
+    ctx.lineTo(cx + Math.sin(a) * R * (long ? 0.84 : 0.89), cy - Math.cos(a) * R * (long ? 0.84 : 0.89));
+    ctx.stroke();
+  }
+  ctx.font = `700 40px ${BATANG}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let n = 1; n <= 12; n++) {
+    const a = (n / 12) * Math.PI * 2;
+    ctx.fillText(String(n), cx + Math.sin(a) * R * 0.69, cy - Math.cos(a) * R * 0.69);
+  }
+}
+
+const CONSTELLATIONS = [
+  { name: '오리온자리', label: [120, 318], stars: [[78, 156], [160, 138], [102, 214], [122, 222], [143, 229], [92, 292], [178, 280]], lines: [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]] },
+  { name: '큰곰자리', label: [296, 190], stars: [[212, 92], [246, 108], [276, 112], [308, 130], [316, 162], [372, 168], [380, 130]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]] },
+  { name: '카시오페이아', label: [292, 420], stars: [[218, 350], [252, 386], [286, 360], [326, 392], [362, 354]], lines: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+];
+
+function starChartArt(ctx, w, h) {
+  const r = seeded(17);
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#1d2745');
+  g.addColorStop(1, '#2d3b5e');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  speckle(ctx, w, h, 420, ['rgba(255,255,255,0.7)', 'rgba(255,240,200,0.5)', 'rgba(200,220,255,0.45)'], 1.8, r);
+  ctx.strokeStyle = 'rgba(214,186,120,0.55)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
+  ctx.beginPath();
+  ctx.arc(w / 2, 265, 195, 0, Math.PI * 2);
+  ctx.stroke();
+  for (const c of CONSTELLATIONS) {
+    ctx.strokeStyle = 'rgba(205,220,255,0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (const [a, b] of c.lines) {
+      ctx.moveTo(...c.stars[a]);
+      ctx.lineTo(...c.stars[b]);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#fff4cf';
+    for (const [x, y] of c.stars) {
+      star(ctx, x, y, 9, 4, 0.3);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(225,232,250,0.85)';
+    ctx.font = `400 22px ${DODUM}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(c.name, c.label[0], c.label[1]);
+  }
+  ctx.fillStyle = '#e4c478';
+  ctx.font = `700 44px ${BATANG}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('겨울 밤하늘', w / 2, h - 42);
+}
+
+function outside(ctx, w, h) {
+  const r = seeded(63);
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#9cc3ee');
+  sky.addColorStop(0.55, '#d9e6ee');
+  sky.addColorStop(0.75, '#fbe9c6');
+  sky.addColorStop(1, '#f3d7a4');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  const puff = (x, y, rx, ry, color) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.25, 0, 0, rx);
+    g.addColorStop(0, color);
+    g.addColorStop(1, color.replace(/[\d.]+\)$/, '0)'));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  for (let i = 0; i < 34; i++) puff(r() * w, 60 + r() * h * 0.4, 40 + r() * 90, 16 + r() * 28, 'rgba(255,253,247,0.62)');
+  // far town
+  for (let layer = 0; layer < 2; layer++) {
+    const base = h * (0.74 + layer * 0.06);
+    for (let x = -30; x < w; x += 46 + r() * 50) {
+      const bw = 44 + r() * 64, bh = 34 + r() * 70 - layer * 10;
+      ctx.fillStyle = layer ? ['#c8b3a0', '#b9a79d', '#d3c0a4'][Math.floor(r() * 3)] : '#b5bccb';
+      ctx.fillRect(x, base - bh, bw, h - base + bh);
+      ctx.fillStyle = layer ? ['#a8685a', '#8e6a62', '#7f7a80'][Math.floor(r() * 3)] : '#9aa3b8';
+      ctx.beginPath();
+      ctx.moveTo(x - 6, base - bh);
+      ctx.lineTo(x + bw / 2, base - bh - 22 - r() * 14);
+      ctx.lineTo(x + bw + 6, base - bh);
+      ctx.fill();
+      if (layer) {
+        ctx.fillStyle = 'rgba(255,230,170,0.75)';
+        for (let wx = x + 10; wx < x + bw - 12; wx += 20) ctx.fillRect(wx, base - bh + 14, 8, 12);
+      }
+    }
+  }
+  // near trees
+  const tree = (x, y, size) => {
+    ctx.fillStyle = '#6b5842';
+    ctx.fillRect(x - size * 0.06, y, size * 0.12, h - y);
+    for (let i = 0; i < 46; i++) {
+      const a = r() * Math.PI * 2, d = Math.sqrt(r()) * size * 0.55;
+      const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.8;
+      const light = py < y ? 1 : 0;
+      ctx.fillStyle = light ? ['#a9b873', '#b9bd76', '#94ac6a'][Math.floor(r() * 3)] : ['#78955d', '#6c8a58', '#86a064'][Math.floor(r() * 3)];
+      ctx.beginPath();
+      ctx.arc(px, py, size * (0.13 + r() * 0.1), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  tree(w * 0.1, h * 0.78, 150);
+  tree(w * 0.43, h * 0.86, 120);
+  tree(w * 0.8, h * 0.76, 170);
+  tree(w * 0.96, h * 0.85, 130);
+  const haze = ctx.createLinearGradient(0, 0, 0, h);
+  haze.addColorStop(0, 'rgba(255,246,224,0.05)');
+  haze.addColorStop(1, 'rgba(255,238,200,0.28)');
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function notebookPage(ctx, w, h, lines, side) {
+  const r = seeded(side === 'L' ? 3 : 4);
+  // a little darker than real paper: sunlight in the room brightens it back
+  ctx.fillStyle = '#e2dccb';
+  ctx.fillRect(0, 0, w, h);
+  const shade = ctx.createLinearGradient(side === 'L' ? w : 0, 0, side === 'L' ? w - 90 : 90, 0);
+  shade.addColorStop(0, 'rgba(90,70,40,0.3)');
+  shade.addColorStop(1, 'rgba(90,70,40,0)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(90,130,180,0.35)';
+  ctx.lineWidth = 2;
+  for (let y = 74; y < h - 20; y += 34) {
+    ctx.beginPath();
+    ctx.moveTo(14, y);
+    ctx.lineTo(w - 14, y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(190,80,70,0.45)';
+  ctx.beginPath();
+  ctx.moveTo(52, 10);
+  ctx.lineTo(52, h - 10);
+  ctx.stroke();
+  ctx.fillStyle = '#1d2748';
+  ctx.textAlign = 'left';
+  lines.forEach((line, i) => {
+    ctx.font = i === 0 && side === 'L' ? `700 31px ${BATANG}` : `700 24px ${BATANG}`;
+    ctx.fillText(line, 62 + (r() - 0.5) * 4, 68 + i * 34);
+  });
+  if (side === 'R') {
+    ctx.strokeStyle = '#2b3556';
+    ctx.lineWidth = 3;
+    wobbly(ctx, [[214, 420], [318, 420], [318, 474], [214, 474], [214, 420]], 2, r);
+    wobbly(ctx, [[214, 420], [236, 394], [340, 394], [318, 420]], 2, r);
+    wobbly(ctx, [[340, 394], [340, 446], [318, 474]], 2, r);
+    ctx.fillStyle = '#c9922c';
+    star(ctx, 190, 400, 20);
+    ctx.fill();
+  }
+}
+
+// Rough, made-up outlines: enough to read as a globe from across a room.
+const LANDS = [
+  [-102, 46, 34, 22], [-86, 18, 14, 9], [-62, -12, 18, 30], [-42, 72, 15, 10], [18, 6, 24, 30], [16, 50, 22, 11],
+  [86, 50, 56, 22], [78, 22, 11, 13], [106, 14, 11, 11], [134, -25, 19, 13], [46, 24, 11, 9], [140, 38, 4, 7],
+];
+
+function globeMap(ctx, w, h) {
+  const r = seeded(29);
+  ctx.fillStyle = '#467a99';
+  ctx.fillRect(0, 0, w, h);
+  const X = (lon) => ((lon + 180) / 360) * w, Y = (lat) => ((90 - lat) / 180) * h;
+  for (const [lon, lat, rx, ry] of LANDS) {
+    ctx.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const a = (i / 28) * Math.PI * 2, k = 0.72 + r() * 0.5;
+      const x = X(lon + Math.cos(a) * rx * k), y = Y(lat + Math.sin(a) * ry * k);
+      ctx[i ? 'lineTo' : 'moveTo'](x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = lat > 60 ? '#d9d6c4' : ['#c4ac6e', '#b3a468', '#a99a63'][Math.floor(r() * 3)];
+    ctx.fill();
+  }
+  ctx.fillStyle = '#e6e6de';
+  ctx.fillRect(0, Y(-70), w, h - Y(-70));
+  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+  ctx.lineWidth = 1;
+  for (let lon = -180; lon <= 180; lon += 30) ctx.strokeRect(X(lon), 0, 0.5, h);
+  for (let lat = -60; lat <= 60; lat += 30) ctx.strokeRect(0, Y(lat), w, 0.5);
+}
+
+function screen(ctx, w, h) {
+  ctx.fillStyle = '#17211f';
+  ctx.fillRect(0, 0, w, h);
+  const g = ctx.createRadialGradient(w * 0.35, h * 0.3, 10, w / 2, h / 2, w * 0.7);
+  g.addColorStop(0, 'rgba(150,190,175,0.16)');
+  g.addColorStop(1, 'rgba(0,0,0,0.35)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(130,230,150,0.85)';
+  ctx.font = `400 26px ${DODUM}`;
+  ctx.textAlign = 'left';
+  ctx.fillText('> 아직 열 수 없습니다', 22, 58);
+  ctx.fillRect(22, 78, 16, 26);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  for (let y = 0; y < h; y += 5) ctx.fillRect(0, y, w, 2);
+}
+
+/** Eight drum windows: year (4), month (2), day (2). */
+export function dials(ctx, w, h, digits) {
+  ctx.fillStyle = '#6e5424';
+  ctx.fillRect(0, 0, w, h);
+  const gaps = [0, 0, 0, 0, 12, 12, 24, 24];
+  const cell = (w - 24 - 16) / 8;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.round(h * 0.66)}px ${DODUM}`;
+  for (let i = 0; i < 8; i++) {
+    const x = 6 + i * cell + gaps[i];
+    const g = ctx.createLinearGradient(0, 4, 0, h - 4);
+    g.addColorStop(0, '#9b8f74');
+    g.addColorStop(0.5, '#f6efdc');
+    g.addColorStop(1, '#8f836a');
+    ctx.fillStyle = g;
+    ctx.fillRect(x + 2, 6, cell - 4, h - 12);
+    ctx.fillStyle = '#241d10';
+    ctx.fillText(digits[i] ?? '0', x + cell / 2, h / 2 + 2);
+  }
+}
+
+function notes(ctx, w, h) {
+  const r = seeded(57);
+  ctx.fillStyle = '#b98a5c';
+  ctx.fillRect(0, 0, w, h);
+  speckle(ctx, w, h, 5200, ['rgba(90,55,25,0.35)', 'rgba(235,200,150,0.3)'], 2.4, r);
+  const sheets = [[34, 36, 150, 190, '#f3efe2', '별 관측회'], [214, 58, 128, 120, '#f4dd8e', '청소 당번'], [368, 30, 128, 168, '#e9eef2', '시간표'], [96, 254, 170, 104, '#e9c4bd', '분실물'], [318, 228, 150, 128, '#d7e3c6', '도서 반납']];
+  for (const [x, y, sw, sh, color, title] of sheets) {
+    ctx.save();
+    ctx.translate(x + sw / 2, y + sh / 2);
+    ctx.rotate((r() - 0.5) * 0.12);
+    ctx.fillStyle = 'rgba(60,35,15,0.28)';
+    ctx.fillRect(-sw / 2 + 5, -sh / 2 + 7, sw, sh);
+    ctx.fillStyle = color;
+    ctx.fillRect(-sw / 2, -sh / 2, sw, sh);
+    ctx.fillStyle = '#3b3a36';
+    ctx.textAlign = 'center';
+    ctx.font = `700 25px ${BATANG}`;
+    ctx.fillText(title, 0, -sh / 2 + 38);
+    ctx.fillStyle = 'rgba(60,60,55,0.4)';
+    for (let yy = -sh / 2 + 58; yy < sh / 2 - 14; yy += 17) ctx.fillRect(-sw / 2 + 16, yy, (sw - 32) * (0.55 + r() * 0.45), 4);
+    ctx.fillStyle = '#b1453a';
+    ctx.beginPath();
+    ctx.arc(0, -sh / 2 + 10, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ------------------------------------------------------ scientist cards ----
+const INK = '#2a2a3c';
+
+function emblem(ctx, kind, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = ctx.fillStyle = INK;
+  const stroke = (w) => { ctx.lineWidth = w; ctx.stroke(); };
+  if (kind === 'apple') {
+    ctx.fillStyle = '#b8433a';
+    ctx.beginPath();
+    ctx.moveTo(0, -30);
+    ctx.bezierCurveTo(30, -52, 64, -26, 52, 18);
+    ctx.bezierCurveTo(42, 56, 14, 62, 0, 50);
+    ctx.bezierCurveTo(-14, 62, -42, 56, -52, 18);
+    ctx.bezierCurveTo(-64, -26, -30, -52, 0, -30);
+    ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -30); ctx.quadraticCurveTo(2, -50, 12, -62); stroke(6);
+    ctx.fillStyle = '#5d7d45';
+    ctx.beginPath(); ctx.moveTo(6, -48); ctx.quadraticCurveTo(30, -70, 48, -54); ctx.quadraticCurveTo(28, -34, 6, -48); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.ellipse(-28, -2, 8, 18, 0.35, 0, Math.PI * 2); ctx.fill();
+  } else if (kind === 'pi') {
+    ctx.beginPath(); ctx.moveTo(-54, -26); ctx.quadraticCurveTo(-40, -44, -18, -40); ctx.lineTo(54, -40); stroke(13);
+    ctx.beginPath(); ctx.moveTo(-18, -38); ctx.quadraticCurveTo(-20, 20, -40, 48); stroke(12);
+    ctx.beginPath(); ctx.moveTo(22, -38); ctx.quadraticCurveTo(16, 30, 30, 44); ctx.quadraticCurveTo(40, 52, 48, 36); stroke(12);
+  } else if (kind === 'root') {
+    ctx.beginPath(); ctx.moveTo(-66, 4); ctx.lineTo(-52, -2); ctx.lineTo(-34, 44); ctx.lineTo(-10, -48); ctx.lineTo(64, -48); ctx.lineTo(64, -34); stroke(8);
+    ctx.font = `700 70px ${BATANG}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('x', 14, 34);
+    ctx.font = `700 32px ${BATANG}`;
+    ctx.fillText('5', 44, -6);
+  } else if (kind === 'mc2') {
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.font = `700 46px ${BATANG}`;
+    const base = 'E = mc';
+    const w = ctx.measureText(base).width;
+    ctx.fillText(base, -w / 2 - 8, 14);
+    ctx.font = `700 28px ${BATANG}`;
+    ctx.fillText('2', w / 2 - 6, -12);
+    ctx.beginPath(); ctx.moveTo(-70, 36); ctx.lineTo(70, 36); stroke(2.5);
+  } else if (kind === 'sun') {
+    ctx.strokeStyle = 'rgba(42,42,60,0.55)';
+    for (const rr of [42, 62]) { ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); stroke(2); }
+    ctx.fillStyle = '#d49a2a';
+    ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#d49a2a';
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * 28, Math.sin(a) * 28); ctx.lineTo(Math.cos(a) * 36, Math.sin(a) * 36); stroke(4);
+    }
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(Math.cos(0.7) * 42, Math.sin(0.7) * 42, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(Math.cos(3.7) * 62, Math.sin(3.7) * 62, 7, 0, Math.PI * 2); ctx.fill();
+  } else if (kind === 'compass') {
+    ctx.beginPath(); ctx.arc(0, -46, 9, 0, Math.PI * 2); stroke(5);
+    ctx.beginPath(); ctx.moveTo(0, -62); ctx.lineTo(0, -55); stroke(7);
+    ctx.beginPath(); ctx.moveTo(-5, -38); ctx.lineTo(-38, 48); stroke(7);
+    ctx.beginPath(); ctx.moveTo(5, -38); ctx.lineTo(34, 36); stroke(7);
+    ctx.beginPath(); ctx.moveTo(34, 36); ctx.lineTo(40, 52); stroke(2.5);
+    ctx.beginPath(); ctx.moveTo(-24, 6); ctx.quadraticCurveTo(0, 16, 22, 4); stroke(3);
+    ctx.setLineDash([7, 7]);
+    ctx.beginPath(); ctx.arc(-38, 48, 80, -0.55, 0.02); stroke(2.5);
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+/** One framed card: emblem, name, dates and a line about what they did. */
+export function sciCard(ctx, w, h, card) {
+  const s = w / 300;
+  const r = seeded(card.seed);
+  ctx.fillStyle = '#ebe3cf';
+  ctx.fillRect(0, 0, w, h);
+  speckle(ctx, w, h, Math.round(520 * s), ['rgba(120,95,55,0.08)', 'rgba(255,252,240,0.35)'], 2.2 * s, r);
+  ctx.strokeStyle = 'rgba(110,82,40,0.5)';
+  ctx.lineWidth = 2 * s;
+  ctx.strokeRect(12 * s, 12 * s, w - 24 * s, h - 24 * s);
+  ctx.lineWidth = 1 * s;
+  ctx.strokeRect(18 * s, 18 * s, w - 36 * s, h - 36 * s);
+  emblem(ctx, card.emblem, 150 * s, 106 * s, s);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = INK;
+  ctx.font = `700 ${38 * s}px ${BATANG}`;
+  ctx.fillText(card.name, w / 2, 214 * s);
+  ctx.fillStyle = '#6c5a3a';
+  ctx.font = `400 ${17 * s}px ${DODUM}`;
+  ctx.fillText(card.latin, w / 2, 240 * s);
+  ctx.fillRect(110 * s, 255 * s, 80 * s, 1.5 * s);
+  ctx.fillStyle = INK;
+  ctx.font = `400 ${19 * s}px ${DODUM}`;
+  ctx.fillText(card.years, w / 2, 285 * s);
+  ctx.font = `700 ${20 * s}px ${BATANG}`;
+  card.note.forEach((line, i) => ctx.fillText(line, w / 2, (324 + i * 30) * s));
+}
+
+/** The painted glass slide inside the eyepiece: Jupiter and its four small companions. */
+export function glassSlide(ctx, w, h) {
+  const s = w / 720;
+  ctx.save();
+  ctx.scale(s, s);
+  const g = ctx.createRadialGradient(360, 360, 40, 360, 360, 380);
+  g.addColorStop(0, '#1a2a4a');
+  g.addColorStop(1, '#070b17');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 720, 720);
+  const r = seeded(12345);
+  // brush strokes in the dark paint, so it reads as something made by hand
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 90; i++) {
+    const x = r() * 720, y = r() * 720, a = -0.25 + r() * 0.2;
+    ctx.strokeStyle = `rgba(120,150,210,${0.025 + r() * 0.04})`;
+    ctx.lineWidth = 6 + r() * 22;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * (60 + r() * 120), y + Math.sin(a) * (60 + r() * 120));
+    ctx.stroke();
+  }
+  for (let i = 0; i < 220; i++) {
+    ctx.fillStyle = `rgba(235,240,255,${0.12 + r() * 0.55})`;
+    const size = 0.8 + r() * 2;
+    ctx.beginPath();
+    ctx.arc(r() * 720, r() * 720, size / 2 + 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const moon = (x, y, size) => {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, size * 4);
+    glow.addColorStop(0, 'rgba(255,250,230,0.9)');
+    glow.addColorStop(0.25, 'rgba(255,246,215,0.45)');
+    glow.addColorStop(1, 'rgba(255,246,215,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - size * 4, y - size * 4, size * 8, size * 8);
+    ctx.fillStyle = '#fff8e6';
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  ctx.save();
+  ctx.translate(360, 350);
+  ctx.rotate(-0.12);
+  ctx.translate(-360, -350);
+  jupiterBands(ctx, 340, 350, 96);
+  for (const [x, size] of [[112, 8], [190, 10], [486, 11], [610, 9]]) moon(x, 350 + (x % 7) - 3, size);
+  ctx.restore();
+  // the paper label a lantern slide carries, written by hand
+  ctx.save();
+  ctx.translate(360, 590);
+  ctx.rotate(0.025);
+  ctx.fillStyle = '#e6dcc0';
+  ctx.fillRect(-142, -34, 284, 62);
+  ctx.fillStyle = 'rgba(120,90,50,0.35)';
+  ctx.fillRect(-142, -34, 14, 62);
+  ctx.fillRect(128, -34, 14, 62);
+  ctx.fillStyle = '#2b3556';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 32px ${BATANG}`;
+  ctx.fillText('1610년 1월의 밤', 0, -2);
+  ctx.restore();
+  ctx.restore();
+}
+
+export const PAINTERS = {
+  board,
+  clock: clockFace,
+  stars: starChartArt,
+  outside,
+  diaryL: (ctx, w, h) => notebookPage(ctx, w, h, PAGE_LEFT, 'L'),
+  diaryR: (ctx, w, h) => notebookPage(ctx, w, h, PAGE_RIGHT, 'R'),
+  globe: globeMap,
+  screen,
+  dials: (ctx, w, h) => dials(ctx, w, h, '00000000'),
+  notes,
+  ...Object.fromEntries(SCIENTISTS.map((card) => [`sci-${card.id}`, (ctx, w, h) => sciCard(ctx, w, h, card)])),
+};

@@ -1,0 +1,352 @@
+// Story props: blackboard, clock, scientist frames, star chart, diary, telescope,
+// computer, globe, books, plants, lamps, lock box.
+import * as THREE from 'three';
+import { rbox, box, tube, bar, puck, lathe, sphere, torus, sheet, slab, circle, V3 } from '../../kit/shapes.mjs';
+import { C } from './palette.mjs';
+
+const brass = { mat: 'metal', color: C.brass, jitter: 0.01 };
+const albedoOf = (hex) => {
+  const c = new THREE.Color(hex); // Color stores linear values
+  return [c.r, c.g, c.b];
+};
+
+export function blackboard(b) {
+  const x0 = 1.55, x1 = 4.55, y0 = 0.99, y1 = 2.23;
+  const xc = (x0 + x1) / 2, yc = (y0 + y1) / 2, w = x1 - x0, h = y1 - y0;
+  b.hotspot('board', () => {
+    b.art('board', w, h, [1536, 635], { pos: [xc, yc, 0.018], albedo: albedoOf(C.board), density: 1.1 });
+  });
+  const frame = { mat: 'wood', color: C.oak };
+  b.add(rbox(w + 0.14, 0.07, 0.05, 0.012), { ...frame, pos: [xc, y1 + 0.035, 0.025] });
+  b.add(rbox(w + 0.14, 0.07, 0.05, 0.012), { ...frame, pos: [xc, y0 - 0.035, 0.025] });
+  b.add(rbox(0.07, h, 0.05, 0.012), { ...frame, pos: [x0 - 0.035, yc, 0.025], swapUv: true });
+  b.add(rbox(0.07, h, 0.05, 0.012), { ...frame, pos: [x1 + 0.035, yc, 0.025], swapUv: true });
+  // chalk tray with chalk and a felt eraser
+  b.add(rbox(w + 0.1, 0.022, 0.11, 0.008), { ...frame, pos: [xc, y0 - 0.075, 0.07] });
+  b.add(rbox(w + 0.1, 0.024, 0.014, 0.005), { ...frame, color: C.oakDark, pos: [xc, y0 - 0.062, 0.122] });
+  const chalks = [[2.2, C.chalk, 0.2], [2.31, C.chalk, -0.35], [2.9, C.chalkYellow, 0.1], [3.72, '#e6a0a0', 0.4]];
+  for (const [x, color, a] of chalks) {
+    b.add(puck(0.0085, 0.07, 0.002, 10), { color, pos: [x, y0 - 0.055, 0.085], rot: [0, a, Math.PI / 2] });
+  }
+  b.add(rbox(0.16, 0.035, 0.062, 0.012), { mat: 'wood', color: C.walnut, pos: [4.0, y0 - 0.036, 0.075], rot: [0, 0.12, 0] });
+  b.add(rbox(0.155, 0.018, 0.058, 0.006), { mat: 'fabric', color: '#454a52', pos: [4.0, y0 - 0.058, 0.075], rot: [0, 0.12, 0] });
+}
+
+export function clock(b, [x, y]) {
+  b.add(puck(0.165, 0.034, 0.008, 40), { mat: 'matte', color: C.walnut, pos: [x, y, 0], rot: [Math.PI / 2, 0, 0] });
+  b.add(torus(0.158, 0.016, 10, 56), { ...brass, pos: [x, y, 0.036] });
+  b.art('clock', 0.29, 0.29, [384, 384], { geometry: circle(0.145, 48), pos: [x, y, 0.0365], albedo: albedoOf(C.paper) });
+  const hand = (name, len, wid, z) => {
+    b.group(name, [x, y, z], () => {
+      b.add(rbox(wid, len + 0.025, 0.003, 0.0012, 1), { color: C.ink, pos: [x, y + len / 2 - 0.0125, z], occlude: false });
+    });
+  };
+  hand('handH', 0.078, 0.011, 0.042);
+  hand('handM', 0.118, 0.007, 0.046);
+  b.add(puck(0.011, 0.008, 0.002, 16), { ...brass, pos: [x, y, 0.047], rot: [Math.PI / 2, 0, 0], occlude: false });
+}
+
+/** Six framed cards, three above three. Each card can be tapped on its own. */
+export function sciFrames(b, [cx, cy], cards) {
+  const w = 0.3, h = 0.4, edge = 0.035, gap = 0.07;
+  const stepX = w + edge * 2 + gap, stepY = h + edge * 2 + gap;
+  const wood = { mat: 'wood', color: C.walnut, jitter: 0.02, density: 1.1 };
+  b.hotspot('frames', () => {
+    cards.forEach((card, i) => {
+      const x = cx + ((i % 3) - 1) * stepX, y = cy + (0.5 - Math.floor(i / 3)) * stepY;
+      b.hotspot(`sci-${card.id}`, () => {
+        b.add(box(w + edge, h + edge, 0.008), { color: C.paper, pos: [x, y, 0.004] });
+        b.art(`sci-${card.id}`, w, h, [300, 400], { pos: [x, y, 0.0095], albedo: albedoOf(C.paper), density: 1.6 });
+        for (const sy of [-1, 1]) b.add(rbox(w + edge * 2, edge, 0.028, 0.009), { ...wood, pos: [x, y + sy * (h + edge) / 2, 0.014] });
+        for (const sx of [-1, 1]) b.add(rbox(edge, h + 0.004, 0.028, 0.009), { ...wood, pos: [x + sx * (w + edge) / 2, y, 0.014], swapUv: true });
+        // a thin brass lip around the picture, and the wire it hangs from
+        for (const sy of [-1, 1]) b.add(box(w + 0.012, 0.006, 0.006), { ...brass, pos: [x, y + sy * (h / 2 + 0.003), 0.026], receive: false });
+        for (const sx of [-1, 1]) b.add(box(0.006, h, 0.006), { ...brass, pos: [x + sx * (w / 2 + 0.003), y, 0.026], receive: false });
+        const top = y + h / 2 + edge;
+        b.add(tube([[x - 0.07, top - 0.004, 0.008], [x, top + 0.038, 0.006], [x + 0.07, top - 0.004, 0.008]], 0.0022, 0.006, 5), { color: C.ink });
+        b.add(puck(0.008, 0.014, 0.003, 10), { ...brass, pos: [x, top + 0.04, 0], rot: [Math.PI / 2, 0, 0] });
+      }, 0.008);
+    });
+  }, 0.03);
+}
+
+export function starChart(b, [x, y]) {
+  const w = 0.86, h = 1.06;
+  b.hotspot('stars', () => {
+    b.art('stars', w, h, [430, 530], { pos: [x, y, 0.012], albedo: albedoOf('#25324d'), density: 1.1 });
+    for (const dy of [h / 2 + 0.012, -h / 2 - 0.012]) {
+      b.add(bar(V3(x - w / 2 - 0.035, y + dy, 0.018), V3(x + w / 2 + 0.035, y + dy, 0.018), 0.015, 10), { mat: 'wood', color: C.walnut });
+      for (const sx of [-1, 1]) {
+        b.add(sphere(0.019, 12, 8), { ...brass, pos: [x + sx * (w / 2 + 0.045), y + dy, 0.018] });
+      }
+    }
+    b.add(tube([[x - 0.3, y + h / 2 + 0.02, 0.012], [x, y + h / 2 + 0.13, 0.008], [x + 0.3, y + h / 2 + 0.02, 0.012]], 0.003, 0.02, 6), { color: C.ink });
+  });
+}
+
+export function diary(b, [x, y, z], ry = 0) {
+  const halfW = 0.19, halfD = 0.135;
+  const heightAt = (ax) => 0.0045 + 0.017 * (1 - Math.exp(-ax * 38)) - 0.006 * Math.pow(ax / halfW, 2);
+  b.hotspot('diary', () => {
+    b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+      b.add(rbox(0.41, 0.008, 0.29, 0.003, 1), { color: C.navy, pos: [0, 0.004, 0] });
+      for (const side of [-1, 1]) {
+        const key = side < 0 ? 'diaryL' : 'diaryR';
+        const xAt = (u) => (side < 0 ? -halfW + u * (halfW - 0.002) : 0.002 + u * (halfW - 0.002));
+        const top = sheet((u, v) => {
+          const px = xAt(u);
+          return [px, 0.006 + heightAt(Math.abs(px)), halfD - v * halfD * 2];
+        }, 24, 2);
+        b.art(key, 0, 0, [372, 532], { geometry: top, albedo: albedoOf(C.paper), density: 1.8 });
+        const edge = (zz, flip) => sheet((u, v) => {
+          const px = xAt(u);
+          return [px, 0.007 + v * (heightAt(Math.abs(px)) - 0.001), zz];
+        }, 24, 1, flip);
+        b.add(edge(halfD, false), { color: '#e4ddcb', density: 0.8 });
+        b.add(edge(-halfD, true), { color: '#e4ddcb', density: 0.4 });
+        const ox = side * halfW;
+        b.add(box(0.003, heightAt(halfW), halfD * 2), { color: '#ded6c2', pos: [ox, 0.007 + heightAt(halfW) / 2 - 0.001, 0] });
+      }
+      // ribbon marker
+      b.add(box(0.012, 0.002, 0.07), { mat: 'fabric', color: C.curtain, pos: [0.012, 0.009, halfD + 0.032], rot: [0, 0.25, 0] });
+    });
+  }, 0.05);
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    // fountain pen beside the notebook
+    b.at({ pos: [0.245, 0.0085, 0.02], rot: [0, 0.22, 0] }, () => {
+      b.add(lathe([[0, -0.07], [0.0045, -0.062], [0.0082, -0.04], [0.0085, 0.015]], 14), { color: C.ink, rot: [Math.PI / 2, 0, 0] });
+      b.add(lathe([[0.0092, 0.015], [0.0095, 0.062], [0.0075, 0.072], [0, 0.074]], 14), { color: C.navy, rot: [Math.PI / 2, 0, 0] });
+      b.add(lathe([[0.0098, 0.015], [0.0098, 0.024]], 14), { ...brass, rot: [Math.PI / 2, 0, 0] });
+      b.add(box(0.0028, 0.002, 0.04), { ...brass, pos: [0, 0.0098, 0.048] });
+    });
+  });
+}
+
+export function telescope(b, [x, z]) {
+  const apex = V3(x, 1.0, z);
+  const legWood = { mat: 'wood', color: C.walnut };
+  b.hotspot('telescope', () => {
+    for (let i = 0; i < 3; i++) {
+      const a = Math.PI / 2 + (i * Math.PI * 2) / 3 + 0.25;
+      const foot = V3(x + Math.cos(a) * 0.3, 0.012, z + Math.sin(a) * 0.3);
+      b.add(bar(apex, foot, 0.017, 10), legWood);
+      b.add(sphere(0.022, 10, 8), { ...brass, pos: [foot.x, 0.018, foot.z] });
+      const mid = apex.clone().lerp(foot, 0.56);
+      b.add(bar(mid, V3(x, mid.y, z), 0.006, 8), brass);
+    }
+    b.add(puck(0.1, 0.016, 0.005, 24), { ...legWood, pos: [x, 0.43, z] });
+    b.add(bar(V3(x, 0.96, z), V3(x, 1.14, z), 0.022, 14), brass);
+    b.add(rbox(0.075, 0.055, 0.075, 0.018), { ...brass, color: C.brassDark, pos: [x, 1.155, z] });
+
+    const dir = V3(-0.8, 0.42, -0.14).normalize();
+    const q = new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), dir);
+    const e = new THREE.Euler().setFromQuaternion(q, 'YXZ');
+    b.at({ pos: [x, 1.225, z], rot: [e.x, e.y, e.z] }, () => {
+      b.add(lathe([[0, -0.27], [0.046, -0.27], [0.046, 0.27], [0, 0.27]], 28), { ...brass, color: '#c8a255' });
+      for (const yy of [-0.27, -0.06, 0.2]) b.add(lathe([[0.047, yy], [0.052, yy + 0.006], [0.052, yy + 0.026], [0.047, yy + 0.032]], 28), { ...brass, color: C.brassDark });
+      b.add(lathe([[0.047, 0.27], [0.058, 0.28], [0.058, 0.37], [0.05, 0.37], [0.05, 0.3]], 28), brass);
+      b.add(circle(0.05, 28), { mat: 'metal', color: '#26364d', pos: [0, 0.3, 0], rot: [-Math.PI / 2, 0, 0] });
+      b.add(lathe([[0, -0.37], [0.016, -0.37], [0.016, -0.29], [0.028, -0.285], [0.03, -0.27]], 18), { color: C.ink });
+      b.add(lathe([[0.017, -0.375], [0.023, -0.372], [0.023, -0.35], [0.017, -0.347]], 18), brass);
+      // finder scope
+      b.add(lathe([[0, -0.1], [0.013, -0.1], [0.013, 0.08], [0.017, 0.085], [0.017, 0.11], [0, 0.11]], 14), { color: C.ink, pos: [0, 0, 0.082] });
+      for (const yy of [-0.07, 0.06]) b.add(box(0.008, 0.012, 0.04), { ...brass, pos: [0, yy, 0.058] });
+    });
+
+  }, 0.02);
+}
+
+export function computer(b, [x, y, z]) {
+  const shell = { color: C.beige, jitter: 0.004 };
+  b.at({ pos: [x, y, z] }, () => {
+    b.add(rbox(0.2, 0.026, 0.18, 0.01), { ...shell, color: C.beigeDark, pos: [0, 0.013, -0.02] });
+    b.add(puck(0.045, 0.036, 0.008, 20), { ...shell, color: C.beigeDark, pos: [0, 0.026, -0.02] });
+    b.add(rbox(0.38, 0.31, 0.2, 0.035, 3), { ...shell, pos: [0, 0.215, 0.02] });
+    b.add(rbox(0.3, 0.25, 0.14, 0.05, 3), { ...shell, color: C.beigeDark, pos: [0, 0.205, -0.11] });
+    b.add(rbox(0.325, 0.24, 0.012, 0.006), { color: '#8f8570', pos: [0, 0.232, 0.121] });
+    b.art('screen', 0.29, 0.21, [290, 210], { pos: [0, 0.232, 0.128], albedo: albedoOf(C.screen) });
+    b.add(box(0.012, 0.008, 0.004), { mat: 'glow', color: '#7ee08a', pos: [0.14, 0.085, 0.121], receive: false });
+    for (let i = 0; i < 6; i++) b.add(box(0.012, 0.004, 0.003), { color: '#77705f', pos: [-0.13 + i * 0.019, 0.085, 0.121] });
+    // keyboard and mouse
+    b.at({ pos: [-0.02, 0, 0.225], rot: [-0.05, 0, 0] }, () => {
+      b.add(rbox(0.36, 0.022, 0.13, 0.008), { ...shell, pos: [0, 0.012, 0] });
+      for (let r = 0; r < 5; r++) {
+        for (let k = 0; k < 14; k++) {
+          if (r === 4 && k > 3 && k < 9) continue;
+          b.add(box(0.019, 0.007, 0.018), { color: '#efe7d4', pos: [-0.157 + k * 0.0242, 0.026, -0.047 + r * 0.0232], jitter: 0.02, density: 0.5 });
+        }
+      }
+      b.add(box(0.115, 0.007, 0.018), { color: '#efe7d4', pos: [-0.012, 0.026, 0.046] });
+    });
+    b.add(rbox(0.052, 0.026, 0.082, 0.013, 3), { ...shell, pos: [0.22, 0.013, 0.22] });
+    b.add(tube([[0.22, 0.012, 0.178], [0.215, 0.008, 0.09], [0.12, 0.008, 0.02]], 0.003, 0.03, 6), { color: C.rubber });
+  });
+}
+
+export function globe(b, [x, y, z]) {
+  b.at({ pos: [x, y, z] }, () => {
+    b.add(lathe([[0, 0], [0.085, 0], [0.085, 0.012], [0.06, 0.024], [0.018, 0.03], [0.012, 0.07], [0, 0.072]], 28), { mat: 'wood', color: C.walnut });
+    const tilt = 0.41;
+    b.at({ pos: [0, 0.2, 0], rot: [0, 0, tilt] }, () => {
+      b.art('globe', 0, 0, [512, 256], { geometry: sphere(0.115, 40, 28), albedo: albedoOf(C.ocean), density: 1.2 });
+      b.add(torus(0.132, 0.007, 8, 48, Math.PI), { ...brass, rot: [0, 0, -Math.PI / 2] });
+      for (const s of [-1, 1]) b.add(puck(0.01, 0.022, 0.003, 10), { ...brass, pos: [0, s * 0.123 - 0.011, 0] });
+    });
+    b.add(bar(V3(0, 0.07, 0), V3(0.052, 0.082, 0), 0.007, 8), brass);
+  });
+}
+
+/** One closed book lying flat; returns its thickness. */
+export function lyingBook(b, [x, y, z], ry, [w, t, d], color) {
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    const cover = 0.0055;
+    b.add(rbox(w, cover, d, 0.002, 1), { mat: 'fabric', color, pos: [0, cover / 2, 0] });
+    b.add(rbox(w, cover, d, 0.002, 1), { mat: 'fabric', color, pos: [0, t - cover / 2, 0] });
+    b.add(rbox(0.012, t, d, 0.005, 2), { mat: 'fabric', color, pos: [-w / 2 + 0.005, t / 2, 0] });
+    b.add(box(w - 0.016, t - cover * 2, d - 0.008), { color: '#e9e1cc', pos: [0.002, t / 2, 0], density: 0.6 });
+  });
+  return t;
+}
+
+/** Row of upright books standing on a shelf, spines toward +z. */
+export function bookRow(b, [x, y, z], widths, colors) {
+  let cx = x;
+  widths.forEach((w, i) => {
+    const h = 0.19 + b.random() * 0.06;
+    const d = 0.14 + b.random() * 0.02;
+    const color = colors[i % colors.length];
+    b.add(rbox(w - 0.002, h, d, 0.006, 2), { mat: 'fabric', color, pos: [cx + w / 2, y + h / 2, z], jitter: 0.08, density: 0.8 });
+    b.add(box(w * 0.7, 0.012, 0.002), { ...brass, color: C.brassDark, pos: [cx + w / 2, y + h * 0.76, z + d / 2 + 0.001], receive: false });
+    cx += w;
+  });
+}
+
+export function pencilCup(b, [x, y, z]) {
+  b.at({ pos: [x, y, z] }, () => {
+    b.add(lathe([[0, 0.002], [0.034, 0], [0.037, 0.092], [0.033, 0.094], [0.031, 0.008], [0, 0.008]], 24), { color: C.enamel });
+    const colors = ['#d9a441', '#c6503f', '#3b6ea5', '#4b8a55', '#d9a441'];
+    colors.forEach((color, i) => {
+      const a = i * 1.3, lean = 0.018 + b.random() * 0.012;
+      const from = V3(Math.cos(a) * 0.012, 0.012, Math.sin(a) * 0.012);
+      const to = V3(Math.cos(a) * (0.012 + lean), 0.15 + b.random() * 0.02, Math.sin(a) * (0.012 + lean));
+      b.add(bar(from, to, 0.0042, 6), { color });
+      const tip = to.clone().addScaledVector(to.clone().sub(from).normalize(), 0.012);
+      b.add(bar(to, tip, 0.0022, 6), { color: '#e8c9a0' });
+    });
+  });
+}
+
+function leafGeometry(len, wid, bend, flip) {
+  return sheet((u, v) => {
+    const s = (v - 0.5) * 2;
+    const w = wid * Math.pow(Math.sin(Math.PI * Math.min(0.999, Math.max(0.001, u * 0.96 + 0.02))), 0.75);
+    return [s * w / 2, bend * u * u * len + Math.abs(s) * w * 0.14, u * len];
+  }, 7, 4, flip);
+}
+
+function leaf(b, from, yaw, pitch, len, wid, color) {
+  b.at({ pos: from, rot: [pitch, yaw, 0] }, () => {
+    b.add(leafGeometry(len, wid, 0.28, false), { color, density: 0.5, jitter: 0.1 });
+    b.add(leafGeometry(len, wid, 0.28, true), { color, density: 0.25, jitter: 0.1 });
+  });
+}
+
+export function pot(b, [x, y, z], r, h) {
+  b.add(lathe([[0, 0], [r * 0.72, 0], [r * 0.94, h * 0.84], [r * 1.08, h * 0.84], [r * 1.08, h], [r * 0.94, h], [r * 0.9, h * 0.9], [0, h * 0.9]], 28), {
+    color: C.terracotta, pos: [x, y, z],
+  });
+  b.add(circle(r * 0.91, 24), { color: C.soil, pos: [x, y + h * 0.915, z], rot: [-Math.PI / 2, 0, 0] });
+}
+
+export function sillPlant(b, [x, y, z]) {
+  pot(b, [x, y, z], 0.065, 0.11);
+  for (let i = 0; i < 26; i++) {
+    const yaw = i * 2.399963, up = 0.2 + b.random() * 1.1;
+    const rad = 0.01 + b.random() * 0.025;
+    leaf(b, [x + Math.sin(yaw) * rad, y + 0.1 + b.random() * 0.05, z + Math.cos(yaw) * rad], yaw, -up, 0.07 + b.random() * 0.06, 0.045 + b.random() * 0.02, i % 3 ? C.leaf : C.leafDark);
+  }
+}
+
+export function floorPlant(b, [x, z]) {
+  pot(b, [x, 0, z], 0.17, 0.32);
+  for (let i = 0; i < 13; i++) {
+    const yaw = i * 2.399963 + 0.4;
+    const reach = 0.1 + b.random() * 0.2;
+    const top = 0.55 + (i / 13) * 0.65 + b.random() * 0.1;
+    const end = V3(x + Math.sin(yaw) * reach, top, z + Math.cos(yaw) * reach);
+    b.add(tube([[x, 0.28, z], [x + (end.x - x) * 0.25, 0.28 + (top - 0.28) * 0.6, z + (end.z - z) * 0.25], end.toArray()], 0.006, 0.12, 6), { color: C.leafDark, density: 0.3 });
+    leaf(b, end.toArray(), yaw, -0.15 + b.random() * 0.5, 0.2 + b.random() * 0.1, 0.15 + b.random() * 0.05, i % 2 ? C.leaf : C.leafDark);
+  }
+}
+
+export function pendantLamp(b, [x, y, z]) {
+  b.add(bar(V3(x, y + 0.14, z), V3(x, 3.1, z), 0.004, 6), { color: C.ink, occlude: false });
+  b.add(puck(0.05, 0.02, 0.006, 16), { color: C.ink, pos: [x, 3.08, z] });
+  b.add(lathe([[0.19, 0], [0.188, 0.012], [0.15, 0.065], [0.09, 0.098], [0.045, 0.11], [0.032, 0.145], [0, 0.146]], 36, 55), { mat: 'metal', color: C.enamel, pos: [x, y, z] });
+  b.add(lathe([[0.04, 0.1], [0.088, 0.09], [0.145, 0.058], [0.182, 0.008], [0.19, 0]], 36, 55), { color: '#fbf4e3', pos: [x, y, z], emissive: [0.62, 0.45, 0.27] });
+  b.add(sphere(0.038, 16, 12), { mat: 'glow', color: '#ffe9c2', pos: [x, y + 0.045, z], receive: false, occlude: false });
+  b.light({ pos: [x, y + 0.02, z], radius: 0.04, color: [1.0, 0.72, 0.44].map((v) => v * 2.4) });
+}
+
+export function lockBox(b, [x, y, z], ry = 0) {
+  const w = 0.3, h = 0.11, d = 0.19;
+  const wood = { mat: 'wood', color: C.walnut, jitter: 0.01 };
+  b.hotspot('box', () => {
+    b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+      // hollow body
+      b.add(rbox(w, 0.016, d, 0.004), { ...wood, pos: [0, 0.008, 0] });
+      b.add(rbox(w, h, 0.016, 0.004), { ...wood, pos: [0, h / 2, d / 2 - 0.008] });
+      b.add(rbox(w, h, 0.016, 0.004), { ...wood, pos: [0, h / 2, -d / 2 + 0.008] });
+      b.add(rbox(0.016, h, d - 0.03, 0.004), { ...wood, pos: [-w / 2 + 0.008, h / 2, 0] });
+      b.add(rbox(0.016, h, d - 0.03, 0.004), { ...wood, pos: [w / 2 - 0.008, h / 2, 0] });
+      b.add(box(w - 0.034, 0.004, d - 0.034), { mat: 'fabric', color: '#7d2f33', pos: [0, 0.019, 0] });
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          b.add(rbox(0.022, h + 0.004, 0.022, 0.006), { ...brass, pos: [sx * (w / 2 - 0.007), h / 2, sz * (d / 2 - 0.007)] });
+        }
+      }
+      // combination plate with eight drums
+      b.add(rbox(0.234, 0.05, 0.007, 0.003), { ...brass, pos: [0, 0.056, d / 2 + 0.002] });
+      b.art('dials', 0.216, 0.034, [432, 68], { pos: [0, 0.056, d / 2 + 0.0062], albedo: albedoOf('#2a241c'), density: 2 });
+      // what waits inside
+      const star = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + Math.PI / 2, rr = i % 2 ? 0.017 : 0.04;
+        if (i) star.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else star.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      star.closePath();
+      b.add(slab(star, 0.012, 0.003), { ...brass, color: '#e0bc62', pos: [-0.055, 0.03, 0.005], rot: [-Math.PI / 2, 0, 0.2] });
+      b.add(box(0.11, 0.006, 0.08), { color: C.paper, pos: [0.06, 0.026, 0.0], rot: [0, -0.18, 0] });
+      // The lid never blocks light, so the inside is baked as it looks once opened.
+      b.group('lid', [0, h, -d / 2], () => {
+        b.add(rbox(w + 0.008, 0.042, d + 0.008, 0.012, 3), { ...wood, pos: [0, h + 0.021, 0], occlude: false });
+        // velvet lining, seen only once opened: a little self-light since it is baked face down
+        b.add(box(w - 0.04, 0.003, d - 0.04), { mat: 'fabric', color: '#8c353a', pos: [0, h - 0.0016, 0], occlude: false, emissive: [0.3, 0.25, 0.2] });
+        b.add(rbox(w + 0.012, 0.01, 0.024, 0.003), { ...brass, pos: [0, h + 0.006, d / 2 - 0.006], occlude: false });
+        b.add(rbox(0.09, 0.005, 0.05, 0.002), { ...brass, pos: [0, h + 0.043, 0], occlude: false });
+        b.add(rbox(0.03, 0.036, 0.008, 0.003), { ...brass, pos: [0, h + 0.012, d / 2 + 0.006], occlude: false });
+      });
+    });
+  }, 0.03);
+}
+
+export function orrery(b, [x, y, z]) {
+  b.at({ pos: [x, y, z] }, () => {
+    b.add(lathe([[0, 0], [0.1, 0], [0.1, 0.014], [0.07, 0.028], [0.012, 0.032], [0.01, 0.17], [0, 0.172]], 28), { mat: 'wood', color: C.walnut });
+    b.add(sphere(0.036, 20, 14), { ...brass, color: '#e2b75a', pos: [0, 0.2, 0] });
+    const planets = [[0.07, 0.135, '#b9815a', 0.011, 0.7], [0.11, 0.115, '#4d7f9e', 0.016, 2.5], [0.16, 0.095, '#a7563f', 0.013, 4.4], [0.21, 0.075, '#caa76a', 0.025, 5.6]];
+    for (const [r, h, color, size, a] of planets) {
+      const px = Math.cos(a) * r, pz = Math.sin(a) * r;
+      b.add(bar(V3(0, h, 0), V3(px, h, pz), 0.0028, 6), brass);
+      b.add(bar(V3(px, h, pz), V3(px, 0.2, pz), 0.0022, 6), brass);
+      b.add(sphere(size, 14, 10), { color, pos: [px, 0.2, pz] });
+    }
+  });
+}
+
+export function noticeBoard(b, z) {
+  const y = 1.62;
+  b.add(rbox(0.025, 0.86, 1.14, 0.006), { mat: 'wood', color: C.oak, pos: [0.0125, y, z] });
+  b.art('notes', 1.06, 0.78, [530, 390], { pos: [0.027, y, z], rot: [0, Math.PI / 2, 0], albedo: albedoOf('#b98d5a'), density: 0.6 });
+}
