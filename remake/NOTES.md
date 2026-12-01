@@ -2,6 +2,13 @@
 
 마지막 갱신: 2026-12-02
 
+## 진행 상황 (2026-12-02)
+
+- 1편 네임리스 클래스룸: 완성, 공개 중.
+- 2편 네임리스 프로젝트: **완성** (메모 → 8명 → 시험 → 집 → 끝맺음 기록). 공개 링크: https://claude.ai/artifact/JNQ4QTH4SGVaPPXh1d3xth
+- 3편 네임리스 레터: 제작 중 (`src/p3`).
+- 공개 묶음 만들기: `node tools/stage.mjs --from=<dist> --to=publish/<편> --meta=<build/meta.json>` (장면 파일을 스크립트로 바꿔 줌).
+
 ## 큰 그림
 
 | 편 | 제목 | 주제 | 인물 |
