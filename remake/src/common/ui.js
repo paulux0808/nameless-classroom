@@ -160,15 +160,27 @@ export function reward({ title, body, letter, ok }, onOk) {
   ], { dismissable: false, label: title });
 }
 
-export function done({ title, body, stay, again }, { onAgain, extra = null }) {
+/** The end of a fragment: on to the next one if there is one, or stay and look around. */
+export function done({ title, body, next, stay, again }, { onNext, onAgain, extra = null }) {
   openSheet('intro', [
     el('h2', {}, title),
     el('p', {}, body),
+    next ? button(next, 'primary onward', () => { closeSheet(); onNext(); }) : null,
     extra,
     el('div', { class: 'row' },
-      button(stay, 'primary', closeSheet),
-      button(again, 'quiet', () => { closeSheet(); onAgain(); })),
+      button(stay, next ? 'quiet' : 'primary', closeSheet),
+      again ? button(again, 'quiet', () => { closeSheet(); onAgain(); }) : null),
   ], { label: title });
+}
+
+/** The title card between two fragments. */
+export function chapterCard({ kicker, heading, title, ok }, { onClose } = {}) {
+  openSheet('chaptercard', [
+    el('p', { class: 'kicker' }, kicker),
+    el('p', { class: 'heading' }, heading),
+    el('h2', {}, title),
+    button(ok, 'primary', closeSheet),
+  ], { dismissable: false, label: `${heading} ${title}`, onClose });
 }
 
 /** A button that asks for a second press before it does something drastic. */

@@ -67,6 +67,9 @@ button:focus-visible, .digit:focus-visible { outline: 2px solid var(--brass); ou
 .marker.edge.right span { border-radius: 16px 0 0 16px; border-right: 0; }
 .marker.edge.left span::before { content: '‹ '; color: var(--brass); }
 .marker.edge.right span::after { content: ' ›'; color: var(--brass); }
+.marker.edge.bottom { translate: -50% -50%; }
+.marker.edge.bottom span { border-radius: 16px 16px 6px 6px; }
+.marker.edge.bottom span::after { content: ' ⌄'; color: var(--brass); }
 @keyframes glint { 0%, 100% { transform: scale(0.82); opacity: 0.85; } 50% { transform: scale(1.12); opacity: 1; } }
 body.sheet-open #markers, body.sheet-open #bottom { visibility: hidden; }
 
@@ -193,4 +196,84 @@ body.sheet-open #markers, body.sheet-open #bottom { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- chapters ---------- */
+.primary.onward { margin: 4px 0 8px; }
+.panel.chaptercard { text-align: center; padding-top: 34px; }
+.chaptercard .heading { font: 400 15px var(--story); color: var(--chalk-dim); margin-bottom: 2px; }
+.chaptercard h2 { font-size: 27px; padding: 0; margin-bottom: 22px; }
+
+.marker.seen svg { opacity: 0.45; animation: none; }
+.marker.edge.seen span { opacity: 0.6; }
+
+/* a child's page taped into the notebook, with the teacher's red mark */
+.notebook.childhood p.frame { font-weight: 400; margin-bottom: 18px; }
+.pasted { position: relative; margin: 0 -6px 4px; padding: 20px 16px 54px; background: #efe5c2; color: #27408a; transform: rotate(-0.6deg); box-shadow: 0 4px 14px rgba(70, 50, 20, 0.28); }
+.pasted::before { content: ''; position: absolute; left: 22px; top: -10px; width: 72px; height: 20px; background: rgba(224, 200, 130, 0.75); transform: rotate(-5deg); }
+.notebook .pasted p { font: 400 16px/1.7 var(--ui); margin-bottom: 10px; }
+.notebook .pasted p.date { font-size: 14px; color: #5a6aa6; }
+.notebook .pasted p:last-of-type { margin-bottom: 0; font-weight: 400; }
+.pasted .tilt0 { transform: rotate(0.5deg); }
+.pasted .tilt1 { transform: rotate(-0.7deg); letter-spacing: 0.4px; }
+.pasted .tilt2 { transform: rotate(0.25deg); letter-spacing: -0.2px; }
+.pasted .mark { position: absolute; right: 12px; bottom: 6px; font: 700 15px var(--story); color: #c0392b; border: 2px solid currentColor; border-radius: 50%; padding: 8px 12px; transform: rotate(-12deg); }
+
+.panel.slip { background: #f4eedc; color: #27408a; border-top: 0; }
+.slip h2 { font-size: 15px; color: #8a4a3c; }
+.slip .hand { font: 400 20px/1.9 var(--ui); transform: rotate(-0.5deg); }
+.slip .sign { text-align: right; font-size: 16px; margin-bottom: 0; }
+.slip .close { color: var(--ink); }
+
+/* the seating chart, drawn in chalk */
+.panel.chart { background: #28493b; border-top-color: #b5835a; }
+.chart h2 { margin-bottom: 2px; }
+.chart .sub { margin-bottom: 8px; color: rgba(244, 242, 233, 0.72); }
+.chart .room { position: relative; border: 2px dashed rgba(244, 242, 233, 0.35); border-radius: 10px; padding: 24px 10px 8px 26px; margin-bottom: 8px; }
+.chart .front { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); font: 700 12px var(--story); color: #f2d878; }
+.chart .window { position: absolute; left: 6px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); transform-origin: center; margin-left: 5px; font: 400 12px var(--story); color: rgba(244, 242, 233, 0.6); white-space: nowrap; }
+.chart .desks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.chart .cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.chart .desk { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 46px; padding: 4px 6px 4px 8px; border: 1.5px solid rgba(244, 242, 233, 0.55); border-radius: 6px; text-align: left; }
+.chart .desk b { font: 700 14px var(--story); flex: none; min-width: 2.6em; }
+.chart .desk span { flex: 1; min-width: 0; text-align: center; font-size: 13px; color: rgba(244, 242, 233, 0.45); white-space: nowrap; overflow: hidden; }
+.chart .desk.filled span { font: 700 14px var(--story); color: #23294a; background: #efe7d0; border-radius: 4px; padding: 6px 2px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
+.chart .desk.filled span.long { font-size: 12.5px; letter-spacing: -0.6px; }
+.chart .desk.waiting { border-color: var(--brass); background: rgba(224, 183, 95, 0.18); }
+.chart .mine .desk b { color: #f2d878; }
+.chart .peek { align-self: flex-end; min-height: 24px; font-size: 11px; color: #f2d878; padding: 2px 4px; text-decoration: underline; }
+.chart .peek:disabled { color: rgba(244, 242, 233, 0.4); text-decoration: none; cursor: default; }
+.chart span.peek { text-decoration: none; }
+.chart .peeked { font: 400 14px/1.6 var(--ui); color: #27408a; background: #f4eedc; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+.chart .tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chart .tag { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 62px; border-radius: 8px; background: #efe7d0; color: #23294a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.chart .tag canvas { width: 30px; height: 30px; }
+.chart .tag span { font: 700 13px var(--story); white-space: nowrap; }
+.chart .tag.used { opacity: 0.42; }
+.chart .tag.held { opacity: 1; outline: 3px solid var(--brass); outline-offset: 1px; transform: translateY(-2px); }
+.chart .message { margin: 6px 0; font-size: 14px; }
+.chart .check:disabled { opacity: 0.4; cursor: default; }
+
+@media (max-width: 360px) {
+  .panel.chart { padding-left: calc(14px + var(--safe-l)); padding-right: calc(14px + var(--safe-r)); }
+  .chart .room { padding-left: 18px; padding-right: 6px; }
+  .chart .window { left: 3px; }
+  .chart .desk { flex-direction: column; gap: 3px; padding: 4px; text-align: center; }
+  .chart .desk span { flex: none; width: 100%; }
+  .chart .desk.filled span { padding: 3px 2px; }
+  .chart .tag { min-height: 56px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .panel.chart { width: min(92%, 700px); display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto auto auto 1fr auto; column-gap: 14px; align-content: start; }
+  .chart h2 { grid-column: 1 / -1; font-size: 17px; margin-bottom: 4px; }
+  .chart .sub { display: none; }
+  .chart .room { grid-column: 1; grid-row: 2 / 6; margin-bottom: 0; align-self: start; }
+  .chart .desk { min-height: 40px; }
+  .chart .tray { grid-column: 2; grid-row: 2; }
+  .chart .tag { min-height: 54px; }
+  .chart .peeked { grid-column: 2; grid-row: 3; font-size: 12px; margin: 6px 0 0; }
+  .chart .message { grid-column: 2; grid-row: 4; align-self: end; }
+  .chart .check { grid-column: 2; grid-row: 5; min-height: 44px; }
+  .panel.chaptercard { padding-top: 18px; justify-content: center; }
+  .chaptercard h2 { font-size: 22px; margin-bottom: 14px; }
 }

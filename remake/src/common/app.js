@@ -13,12 +13,14 @@ import { setSound, wake, play } from './audio.js';
 export async function boot(part) {
   const t0 = performance.now();
   const text = part.text;
-  const blank = () => ({ started: false, hints: 0, sound: true, ...part.blank() });
+  const blank = () => ({ started: false, sound: true, ...part.blank() });
 
   const loadSave = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(part.saveKey));
       if (saved && part.valid(saved)) return { ...blank(), ...saved };
+      const older = part.upgrade?.(); // progress saved by an earlier version
+      if (older) return { ...blank(), ...older };
     } catch { /* storage may be unavailable */ }
     return blank();
   };
@@ -132,11 +134,14 @@ export async function boot(part) {
     return { name, thing, box, center, anchor };
   });
   const byName = new Map(hot.map((h) => [h.name, h]));
-  const pickable = (h) => !h.thing.pickIn || h.thing.pickIn(rig.name);
+  // `when` says whether a thing is in the room at all; `pickIn` which views may tap it
+  const present = (h) => !h.thing.when || h.thing.when(game);
+  const pickable = (h) => present(h) && (!h.thing.pickIn || h.thing.pickIn(rig.name, game));
+  const pointedFrom = (h) => (typeof h.thing.from === 'function' ? h.thing.from(game) : h.thing.from) || [];
 
   const layer = document.getElementById('markers');
   const markers = new Map(hot.filter((h) => h.thing.from).map((h) => {
-    const title = manifest.views[h.name].title;
+    const title = h.thing.title || manifest.views[h.name].title;
     const node = document.createElement('button');
     node.type = 'button';
     node.className = 'marker';
@@ -165,11 +170,14 @@ export async function boot(part) {
     const show = !rig.flight && !UI.sheetOpen();
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const docked = { left: [], right: [] };
+    const under = [];
     for (const [name, node] of markers) {
-      const wanted = show && byName.get(name).thing.from.includes(rig.name);
-      node.classList.remove('edge', 'left', 'right');
+      const spot = byName.get(name);
+      const wanted = show && present(spot) && pointedFrom(spot).includes(rig.name);
+      node.classList.remove('edge', 'left', 'right', 'bottom');
       if (!wanted) { node.hidden = true; continue; }
-      const { anchor } = byName.get(name);
+      node.classList.toggle('seen', Boolean(spot.thing.seen?.(game)));
+      const { anchor } = spot;
       const p = screenPoint(anchor);
       const inside = p.front && p.x > 24 && p.x < w - 24 && p.y > 70 && p.y < h - 90;
       if (inside) {
@@ -177,12 +185,18 @@ export async function boot(part) {
         node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
         continue;
       }
-      // off to one side of the room view: leave a pointer on that edge
+      // off to one side or below the room view: leave a pointer on that edge
       local.copy(anchor).applyMatrix4(camera.matrixWorldInverse);
       const aside = !p.front || p.x <= 24 || p.x >= w - 24;
-      node.hidden = !(rig.name === 'home' && aside);
-      if (!node.hidden) docked[local.x < 0 ? 'left' : 'right'].push({ node, y: p.front ? p.y : h / 2 });
+      const below = !aside && p.y >= h - 90;
+      node.hidden = !(rig.name === 'home' && (aside || below));
+      if (node.hidden) continue;
+      if (below) under.push({ node, x: p.x });
+      else docked[local.x < 0 ? 'left' : 'right'].push({ node, y: p.front ? p.y : h / 2 });
     }
+    const row = h - 112;
+    // the pills along the bottom must not land on a side pointer at the same height
+    let free = 8, limit = w - 8;
     for (const [side, list] of Object.entries(docked)) {
       let floor = 118;
       for (const { node, y } of list.sort((m, n) => m.y - n.y)) {
@@ -190,7 +204,18 @@ export async function boot(part) {
         floor = at + 46;
         node.classList.add('edge', side);
         node.style.transform = `translate3d(${side === 'left' ? 0 : w}px, ${at.toFixed(1)}px, 0)`;
+        if (under.length && Math.abs(at - row) < 44) {
+          if (side === 'left') free = Math.max(free, node.offsetWidth + 6);
+          else limit = Math.min(limit, w - node.offsetWidth - 6);
+        }
       }
+    }
+    for (const { node, x } of under.sort((m, n) => m.x - n.x)) {
+      node.classList.add('edge', 'bottom');
+      const half = node.offsetWidth / 2;
+      const at = Math.min(limit - half, Math.max(free + half, x));
+      free = at + half + 6;
+      node.style.transform = `translate3d(${at.toFixed(1)}px, ${row}px, 0)`;
     }
   }
 
@@ -258,7 +283,7 @@ export async function boot(part) {
     progress();
     updateBars('home');
     rig.go('home', 0, insets());
-    UI.toast(text.startTip, 3600);
+    UI.toast(part.startTip?.(game) ?? text.startTip, 3600);
     invalidate();
   }
 
@@ -269,6 +294,8 @@ export async function boot(part) {
   /** What the part's own code may do. */
   const game = {
     get state() { return state; },
+    get view() { return rig.name; },
+    go: (name) => go(name),
     world,
     save,
     play,
@@ -378,10 +405,8 @@ export async function boot(part) {
   document.getElementById('hint').addEventListener('click', () => {
     wake();
     play('page');
-    UI.hints({
-      title: text.hintTitle, list: text.hints, level: state.hints, moreLabel: text.moreHint, endText: text.noMoreHint,
-      onMore: (n) => { state.hints = n; save(); },
-    });
+    const { list, level, onMore } = part.hints(game);
+    UI.hints({ title: text.hintTitle, list, level, onMore, moreLabel: text.moreHint, endText: text.noMoreHint });
     placeMarkers();
   });
   document.getElementById('menu').addEventListener('click', () => {
@@ -451,7 +476,7 @@ export async function boot(part) {
     text,
     canResume: state.started,
     onStart: () => { wake(); restart(); },
-    onResume: () => { wake(); UI.toast(text.resumeTip); invalidate(); },
+    onResume: () => { wake(); UI.toast(part.resumeTip?.(game) ?? text.resumeTip, 3600); invalidate(); },
   });
 
   if (new URLSearchParams(location.search).has('debug')) {
@@ -461,6 +486,7 @@ export async function boot(part) {
       pickAt: pick,
       screenOf: (name) => screenPoint(byName.get(name).center),
       state: () => state,
+      visible: (name) => present(byName.get(name)),
     };
   }
 }

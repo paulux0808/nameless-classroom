@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Play fragment one of Part 1 through with real taps. usage: play.py URL OUTDIR [shape]"""
+"""Play the finished fragments of Part 1 through with real taps. usage: play.py URL OUTDIR [shape]"""
 import os, sys, time
 from playwright.sync_api import sync_playwright
 
@@ -204,8 +204,8 @@ with sync_playwright() as p:
     tap_button(".panel.record button.primary")
     gone()
     check("record closes", panels() == 0)
-    saved = js("localStorage.getItem('nameless.p1.v1')")
-    check("progress saved", '"collected":true' in (saved or ""), saved)
+    saved = js("localStorage.getItem('nameless.p1.v2')")
+    check("progress saved", '"stars":[1]' in (saved or ""), saved)
     shot("17-box-open")
 
     tap_button("#hint")
@@ -252,6 +252,150 @@ with sync_playwright() as p:
     tap_button(".panel button.primary")
     check("box stays open after reload", js("window.__nc.state().opened") is True)
     shot("21-reload")
+    # ---------------------------------------------------------- second fragment ----
+    FRIENDS = {"peter": "피터", "dave": "데이브", "andy": "앤디", "simon": "사이먼", "nick": "닉"}
+    check("notes are not in the first fragment", js("window.__nc.visible('note-peter')") is False)
+    if name() != "home":
+        tap_button("#back")
+        settle()
+    tap_marker("일기장")
+    tap_button("#action")
+    check("the finished diary offers the next page", page.get_by_role("button", name="다음 장 넘기기").count() == 1)
+    page.get_by_role("button", name="다음 장 넘기기").tap()
+    wait(700)
+    check("chapter card", page.locator(".panel.chaptercard").count() == 1)
+    shot("30-card")
+    tap_button(".panel.chaptercard button.primary")
+    gone()
+    settle()
+    check("header names the second fragment", "친구들이 붙인 별명" in page.locator("#chapter-title").inner_text())
+    check("back home", name() == "home", name())
+    wait(400)
+    shot("31-home2")
+    for key in FRIENDS:
+        pt = screen_of(f"note-{key}")
+        if pt["front"] and 20 < pt["x"] < w - 20 and 90 < pt["y"] < h - 90:
+            got = js(f"window.__nc.pickAt({pt['x']}, {pt['y']})")
+            check(f"pick note {key}", got == f"note-{key}", f"got {got}")
+        else:
+            print(f"  (note-{key} is off screen from home)")
+
+    tap_marker("일기장")
+    tap_button("#action")
+    check("child's diary opens", page.locator(".notebook.childhood .pasted").count() == 1)
+    shot("32-childdiary")
+    tap_button(".panel .close")
+    gone()
+    tap_button("#back")
+    settle()
+
+    def open_chart():
+        if name() != "board":
+            if name() != "home":
+                tap_button("#back")
+                settle()
+            tap_marker("칠판")
+        tap_button("#action")
+        check("chart opens", page.locator(".panel.chart").count() == 1)
+
+    def place(seat, card):
+        page.locator(f".chart .tag[data-tag='{card}']").tap()
+        page.locator(f".chart .desk[data-seat='{seat}']").tap()
+        wait(120)
+
+    open_chart()
+    shot("33-board")
+    check("check waits for six tags", page.locator(".chart .check").is_disabled())
+    WRONG = {"peter": "newton", "dave": "archimedes", "me": "einstein", "andy": "abel", "simon": "galilei", "nick": "gauss"}
+    RIGHT = {"peter": "archimedes", "dave": "newton", "me": "einstein", "andy": "abel", "simon": "galilei", "nick": "gauss"}
+    for seat, card in WRONG.items():
+        place(seat, card)
+    check("six tags make the check ready", not page.locator(".chart .check").is_disabled())
+    shot("34-chart-wrong")
+    tap_button(".chart .check")
+    msg = page.locator(".chart .message").inner_text()
+    check("unread notes get their own nudge", "쪽지부터" in msg, msg)
+    tap_button(".panel .close")
+    gone()
+    tap_button("#back")
+    settle()
+    wait(300)
+    shot("35-home-tagged")
+
+    for key, who in FRIENDS.items():
+        tap_marker(who)
+        ok = page.locator(".panel.slip").count() == 1 and who in page.locator(".panel.slip h2").inner_text()
+        check(f"note of {key} opens", ok)
+        if key == "dave":
+            shot("36-slip")
+        tap_button(".panel .close")
+        gone()
+        if name() != "home":
+            tap_button("#back")
+            settle()
+
+    open_chart()
+    seats = js("JSON.stringify(window.__nc.state().seats)")
+    check("chart keeps the tags", '"peter":"newton"' in seats, seats)
+    tap_button(".chart .peek:not([disabled]) >> nth=0")
+    check("a read note can be peeked", "목욕" in page.locator(".chart .peeked").inner_text())
+    tap_button(".chart .check")
+    msg = page.locator(".chart .message").inner_text()
+    check("wrong chart is refused without saying where", "어색" in msg, msg)
+    # desk first, then tag: swaps the two that were wrong
+    page.locator(".chart .desk[data-seat='peter']").tap()
+    check("tapping a filled desk takes its tag off", js("window.__nc.state().seats.peter") is None)
+    page.locator(".chart .desk[data-seat='peter']").tap()
+    page.locator(".chart .tag[data-tag='archimedes']").tap()
+    place("dave", "newton")
+    shot("37-chart-right")
+    for seat, card in RIGHT.items():
+        check(f"seat {seat}", js(f"window.__nc.state().seats['{seat}']") == card)
+    fits = page.locator(".panel.chart").evaluate("p => p.scrollHeight - p.clientHeight")
+    print(f"  (chart panel scrolls by {fits}px)")
+    page.locator(".chart .check").tap()
+    page.wait_for_selector(".panel.reward", timeout=30000)
+    wait(900)
+    shot("38-reward2")
+    check("second star carries S", page.locator(".reward .token b").inner_text() == "S")
+    tap_button(".panel.reward button.primary")
+    page.wait_for_selector(".panel.intro", timeout=15000)
+    wait(500)
+    shot("39-done2")
+    tap_button(".panel .close")
+    gone()
+    check("two stars", js("window.__nc.state().stars.length") == 2)
+    wait(300)
+    shot("40-stamped")
+
+    tap_button("#hint")
+    check("hints belong to the fragment", "쪽지" in page.locator(".panel.teacher li").first.inner_text())
+    tap_button(".panel .close")
+    gone()
+
+    page.reload()
+    until("window.__nc !== undefined")
+    wait(600)
+    tap_button(".panel button.primary")
+    check("resumes in the second fragment", "친구들이 붙인 별명" in page.locator("#chapter-title").inner_text())
+    check("stamp survives the reload", js("window.__nc.state().stamped") is True)
+    shot("41-reload2")
+
+    tap_button("#menu")
+    page.get_by_role("button", name="처음부터").tap()
+    page.get_by_role("button", name="한 번 더 누르면 지워져요").tap()
+    wait(600)
+    check("restart returns to the first fragment", "삼백 년" in page.locator("#chapter-title").inner_text() and js("window.__nc.state().stars.length") == 0)
+    check("restart hides the notes", js("window.__nc.visible('note-peter')") is False)
+
+    # progress from the first release carries over
+    js("localStorage.removeItem('nameless.p1.v2'); localStorage.setItem('nameless.p1.v1', JSON.stringify({started:true,hints:0,sound:false,read:true,opened:true,collected:true,digits:[1,9,4,2,0,1,0,8]}))")
+    page.reload()
+    until("window.__nc !== undefined")
+    wait(600)
+    tap_button(".panel button.primary")
+    check("old progress carries over", js("window.__nc.state().stars.join()") == "1")
+    check("old progress is told to turn the page", "다음 장" in page.locator("#toast").inner_text(), page.locator("#toast").inner_text())
     for line in problems[:20]:
         print("  ", line[:300])
     print(f"problems: {len(problems)}  failed: {len(failed)}")

@@ -316,7 +316,10 @@ export function lockBox(b, [x, y, z], ry = 0) {
         else star.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
       }
       star.closePath();
-      b.add(slab(star, 0.012, 0.003), { ...brass, color: '#e0bc62', pos: [-0.055, 0.03, 0.005], rot: [-Math.PI / 2, 0, 0.2] });
+      // the star itself can be taken out, so it leaves no baked shadow behind
+      b.group('boxStar', [-0.055, 0.03, 0.005], () => {
+        b.add(slab(star, 0.012, 0.003), { ...brass, color: '#e0bc62', pos: [-0.055, 0.03, 0.005], rot: [-Math.PI / 2, 0, 0.2], occlude: false });
+      });
       b.add(box(0.11, 0.006, 0.08), { color: C.paper, pos: [0.06, 0.026, 0.0], rot: [0, -0.18, 0] });
       // The lid never blocks light, so the inside is baked as it looks once opened.
       b.group('lid', [0, h, -d / 2], () => {
@@ -349,4 +352,22 @@ export function noticeBoard(b, z) {
   const y = 1.62;
   b.add(rbox(0.025, 0.86, 1.14, 0.006), { mat: 'wood', color: C.oak, pos: [0.0125, y, z] });
   b.art('notes', 1.06, 0.78, [530, 390], { pos: [0.027, y, z], rot: [0, Math.PI / 2, 0], albedo: albedoOf('#b98d5a'), density: 0.6 });
+}
+
+/** A note folded once. It never casts a baked shadow, so it can be taken away. */
+export function foldedNote(b, [x, y, z], ry = 0) {
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    b.add(box(0.116, 0.004, 0.086), { color: C.paper, pos: [0, 0.002, 0], occlude: false });
+    b.art('foldnote', 0.112, 0.082, [224, 164], { pos: [0, 0.0046, 0], rot: [-Math.PI / 2, 0, 0], albedo: albedoOf(C.paper), density: 2.4, occlude: false });
+  });
+}
+
+/** A paper bag of sweets, a few of them spilled along the sill. */
+export function sweetsBag(b, [x, y, z]) {
+  b.at({ pos: [x, y, z] }, () => {
+    b.add(lathe([[0, 0], [0.036, 0.001], [0.045, 0.024], [0.04, 0.066], [0.026, 0.08], [0.035, 0.1], [0.03, 0.103], [0.021, 0.084]], 20, 40), { color: '#c8a273', jitter: 0.02 });
+    b.add(torus(0.027, 0.0035, 8, 24), { mat: 'fabric', color: '#a8433a', pos: [0, 0.08, 0], rot: [Math.PI / 2, 0, 0] });
+    const sweets = [['#c8453a', 0.006, 0.062], ['#e2b64a', -0.018, 0.082], ['#4f8f6a', 0.016, 0.1], ['#5a7fb8', -0.004, 0.118]];
+    for (const [color, dx, dz] of sweets) b.add(sphere(0.0105, 12, 8), { color, pos: [dx, 0.0095, dz] });
+  });
 }

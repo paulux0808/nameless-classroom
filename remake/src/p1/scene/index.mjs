@@ -34,8 +34,10 @@ export function build() {
   P.orrery(b, [5.72, 0.96, 0.24]);
   P.bookRow(b, [5.98, 0.96, 0.2], [0.035, 0.028, 0.042, 0.03, 0.036], [C.redbook, C.bluebook, C.yellowbook, C.greenbook, C.walnut]);
 
-  // pupils' desks
+  // pupils' desks: three rows of two, the same as the seating chart on the board
   const desks = [
+    { p: [1.55, 0, 1.52], r: -0.02, c: [0.0, 0.43, 0.03] },
+    { p: [3.02, 0, 1.5], r: 0.015, c: [0.03, 0.44, -0.06] },
     { p: [1.55, 0, 2.72], r: 0.02, c: [0.02, 0.43, -0.03] },
     { p: [3.02, 0, 2.7], r: -0.035, c: [-0.04, 0.46, 0.1] },
     { p: [1.52, 0, 4.05], r: -0.015, c: [0.0, 0.42, 0.04] },
@@ -45,6 +47,14 @@ export function build() {
     studentDesk(b, d.p, d.r);
     chair(b, [d.p[0] + d.c[0], 0, d.p[2] + d.c[1]], d.r + d.c[2]);
   }
+  // folded notes on the other pupils' desks; shown only in the second chapter
+  b.group('notes', [0, 0.74, 0], () => {
+    for (const [id, pos, ry] of [
+      ['peter', [1.6, 0.74, 1.55], 0.18], ['dave', [2.98, 0.74, 1.53], -0.12], ['andy', [3.24, 0.74, 2.77], 0.3],
+      ['simon', [1.71, 0.74, 4.0], -0.22], ['nick', [3.06, 0.74, 4.02], 0.1],
+    ]) b.hotspot(`note-${id}`, () => P.foldedNote(b, pos, ry), 0.035);
+  });
+  b.hotspot('sweets', () => P.sweetsBag(b, [-0.05, 0.9385, 2.62]), 0.03);
   P.diary(b, [1.53, 0.74, 2.73], 0.06);
   P.lockBox(b, [3.02, 0.74, 2.68], -0.1);
   P.lyingBook(b, [1.5, 0.74, 4.06], 0.4, [0.2, 0.03, 0.15], C.yellowbook);

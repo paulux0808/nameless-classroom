@@ -53,6 +53,7 @@ const SOUNDS = {
   dial: () => rustle({ length: 0.035, freq: 4200, gain: 0.12, q: 3 }),
   deny: () => { tone(150, { length: 0.14, type: 'triangle', gain: 0.1 }); tone(118, { at: 0.1, length: 0.18, type: 'triangle', gain: 0.1 }); },
   open: () => { rustle({ length: 0.07, freq: 900, gain: 0.2, q: 4 }); tone(180, { at: 0.06, length: 0.35, type: 'triangle', gain: 0.07, slide: 90 }); },
+  stamp: () => { rustle({ length: 0.09, freq: 420, gain: 0.35, q: 1.4 }); tone(92, { length: 0.16, type: 'triangle', gain: 0.16, slide: -30 }); },
   chime: () => [659.25, 830.61, 987.77, 1318.5].forEach((f, i) => tone(f, { at: i * 0.12, length: 0.9, gain: 0.055 })),
 };
 

@@ -1,6 +1,7 @@
 // The record shown when Part 1 ends: who the classroom belonged to, and which
 // real facts each fragment's puzzle came from. Facts were checked against
-// Britannica and the University of Cambridge; add a motif when a chapter is built.
+// Britannica, the University of Cambridge and Hawking's own accounts; add a motif
+// when a chapter is built.
 
 export const RECORD = {
   kicker: '네임리스 1편 · 끝맺음 기록',
@@ -25,7 +26,14 @@ export const RECORD = {
         '갈릴레이는 1610년 1월, 직접 만든 망원경으로 목성 곁의 위성 넷을 발견했어요. 지금 이오, 유로파, 가니메데, 칼리스토라고 불러요.',
       ],
     },
-    { title: '친구들이 붙인 별명' },
+    {
+      title: '친구들이 붙인 별명',
+      puzzle: '친구 다섯의 쪽지 → 벽의 액자 → 칠판 자리표의 남는 이름표',
+      facts: [
+        '호킹은 런던 북쪽 도시의 세인트올번스 학교를 다녔는데, 친구들이 그를 ‘아인슈타인’이라고 불렀어요. 글씨가 선생님들의 골칫거리였고 반에서 중간쯤이었다고 스스로 돌아봤어요.',
+        '자서전에는 열두 살 때 한 친구가 다른 친구에게, 그가 커서 아무것도 못 될 거라는 데 사탕 한 봉지를 걸었다는 이야기도 있어요.',
+      ],
+    },
     { title: '대학의 스포츠팀' },
     { title: '한 점에 대한 연구' },
     { title: '낯선 지도' },

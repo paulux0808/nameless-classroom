@@ -1,6 +1,7 @@
-// Part 1 puzzle controls: the date lock, the eyepiece and a framed card up close.
+// Part 1 puzzle controls: the date lock, the eyepiece, a framed card up close,
+// the notebook, folded notes and the seating chart.
 import { el, button, closeSheet, openOverlay, openSheet } from '../common/ui.js';
-import { glassSlide, sciCard } from './art.js';
+import { glassSlide, sciCard, emblem } from './art.js';
 
 export function lock({ text, digits, onChange, onSubmit, onClose }) {
   const value = [...digits];
@@ -55,11 +56,145 @@ export function lock({ text, digits, onChange, onSubmit, onClose }) {
   ], { onClose, label: text.title });
 }
 
-export function diary(text, onClose) {
+const onwardButton = (next, onNext) => (next ? button(next, 'primary onward', () => { closeSheet(); onNext(); }) : null);
+
+export function diary(chapter, { onClose, next, onNext } = {}) {
   openSheet('notebook', [
-    el('h2', {}, text.diaryTitle),
-    ...text.diary.map((p) => el('p', {}, p)),
+    el('h2', {}, chapter.diaryTitle),
+    ...chapter.diary.map((p) => el('p', {}, p)),
+    onwardButton(next, onNext),
   ], { onClose, label: '일기장' });
+}
+
+/** A page the professor wrote as a child, taped into the notebook. */
+export function childDiary(chapter, { onClose } = {}) {
+  openSheet('notebook childhood', [
+    el('h2', {}, chapter.diaryTitle),
+    el('p', { class: 'frame' }, chapter.frame),
+    el('div', { class: 'pasted' },
+      el('p', { class: 'date' }, chapter.childDate),
+      ...chapter.child.map((line, i) => el('p', { class: `hand tilt${i % 3}` }, line)),
+      el('span', { class: 'mark', 'aria-hidden': 'true' }, chapter.teacherMark)),
+  ], { onClose, label: '일기장' });
+}
+
+export function slip({ title, lines, sign }, { onClose } = {}) {
+  openSheet('slip', [
+    el('h2', {}, title),
+    el('p', { class: 'hand' }, lines.join('\n')),
+    el('p', { class: 'sign' }, `— ${sign}`),
+  ], { onClose, label: title });
+}
+
+function tagIcon(kind) {
+  const canvas = el('canvas', { width: '80', height: '80', 'aria-hidden': 'true' });
+  emblem(canvas.getContext('2d'), kind, 40, 40, kind === 'mc2' ? 0.52 : 0.58);
+  return canvas;
+}
+
+/**
+ * Six desks drawn as on the board, and six name tags to put on them. Pick a tag,
+ * then a desk; or a desk first. `onCheck` returns a message to show, or nothing.
+ */
+export function seatingChart({ text, seats, order, cards, notes, read, onChange, onCheck, onClose }) {
+  const placed = { ...seats };
+  let tag = null; // tag in hand
+  let desk = null; // empty desk waiting for a tag
+  const nameOf = (id) => cards.find((c) => c.id === id)?.name;
+  const message = el('p', { class: 'message', 'aria-live': 'polite' });
+  const peek = el('p', { class: 'peeked', hidden: true });
+
+  const put = (seatId, cardId) => {
+    for (const key of Object.keys(placed)) if (placed[key] === cardId) delete placed[key];
+    if (cardId) placed[seatId] = cardId;
+    else delete placed[seatId];
+    tag = null;
+    desk = null;
+    message.textContent = '';
+    onChange({ ...placed });
+    render();
+  };
+  const tapSeat = (seatId) => {
+    if (tag) put(seatId, tag);
+    else if (placed[seatId]) put(seatId, null);
+    else {
+      desk = desk === seatId ? null : seatId;
+      render();
+    }
+  };
+  const tapTag = (cardId) => {
+    if (desk) put(desk, cardId);
+    else {
+      tag = tag === cardId ? null : cardId;
+      render();
+    }
+  };
+
+  const desks = order.map((seat) => {
+    const label = el('b', {}, seat.name);
+    const holder = el('span', {});
+    const main = button('', 'desk', () => tapSeat(seat.id));
+    main.dataset.seat = seat.id;
+    main.append(label, holder);
+    const note = notes[seat.id];
+    const look = note
+      ? button(read[seat.id] ? text.peek : text.unfound, 'peek', () => {
+        peek.hidden = false;
+        peek.textContent = `${seat.name}: ${note.join(' ')}`;
+      }, read[seat.id] ? {} : { disabled: true })
+      : el('span', { class: 'peek' }, ' ');
+    return { seat, main, holder, node: el('div', { class: `cell${seat.id === 'me' ? ' mine' : ''}` }, main, look) };
+  });
+  const tags = cards.map((card) => {
+    const node = button('', 'tag', () => tapTag(card.id));
+    node.dataset.tag = card.id;
+    node.append(tagIcon(card.emblem), el('span', {}, card.name));
+    return { card, node };
+  });
+  const check = button(text.check, 'primary check', () => {
+    const reply = onCheck({ ...placed });
+    if (reply) {
+      message.textContent = reply;
+      panel.classList.remove('shake');
+      void panel.offsetWidth; // restart the animation
+      panel.classList.add('shake');
+    }
+  });
+
+  function render() {
+    for (const { seat, main, holder } of desks) {
+      const name = nameOf(placed[seat.id]);
+      holder.textContent = name || text.empty;
+      holder.classList.toggle('long', Boolean(name) && name.length > 4);
+      main.classList.toggle('filled', Boolean(name));
+      main.classList.toggle('waiting', desk === seat.id);
+      main.setAttribute('aria-label', `${seat.name} 자리, ${name || text.empty}`);
+    }
+    const used = new Set(Object.values(placed));
+    for (const { card, node } of tags) {
+      node.classList.toggle('used', used.has(card.id));
+      node.classList.toggle('held', tag === card.id);
+      node.setAttribute('aria-pressed', String(tag === card.id));
+    }
+    const full = used.size === order.length;
+    check.disabled = !full;
+    if (!full && !message.textContent) message.textContent = text.notFull;
+    if (full && message.textContent === text.notFull) message.textContent = '';
+  }
+
+  const panel = openSheet('chart', [
+    el('h2', {}, text.title),
+    el('p', { class: 'sub' }, text.sub),
+    el('div', { class: 'room' },
+      el('span', { class: 'front' }, text.front),
+      el('span', { class: 'window' }, text.window),
+      el('div', { class: 'desks' }, desks.map((d) => d.node))),
+    peek,
+    el('div', { class: 'tray', role: 'group', 'aria-label': text.tray }, tags.map((t) => t.node)),
+    message,
+    check,
+  ], { onClose, label: text.title });
+  render();
 }
 
 export function eyepiece({ text, onClose }) {

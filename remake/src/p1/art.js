@@ -1,6 +1,6 @@
 // Part 1 pictures and writing, painted onto the room's canvas atlas.
 import { BATANG, DODUM, seeded, wobbly, ring, speckle, star } from '../common/draw.js';
-import { PAGE_LEFT, PAGE_RIGHT, SCIENTISTS } from './story.js';
+import { CH1, CH2, SCIENTISTS } from './story.js';
 
 /** Jupiter with its four large moons, used on the board and through the telescope. */
 export function jupiterBands(ctx, cx, cy, radius) {
@@ -28,8 +28,9 @@ export function jupiterBands(ctx, cx, cy, radius) {
   ctx.restore();
 }
 
-function board(ctx, w, h) {
-  const r = seeded(41);
+/** The green board with its old eraser clouds; `draw` writes on it in chalk. */
+function chalkboard(ctx, w, h, seed, draw) {
+  const r = seeded(seed);
   ctx.fillStyle = '#2d5041';
   ctx.fillRect(0, 0, w, h);
   // eraser clouds
@@ -56,49 +57,54 @@ function board(ctx, w, h) {
   c.lineWidth = 5;
   c.lineCap = 'round';
   c.lineJoin = 'round';
-
-  // the drawing on the left: a striped world and four small companions
-  const cx = 360, cy = 300;
-  wobbly(c, ring(cx, cy, 118, 112), 3, r);
-  for (const dy of [-58, -18, 26, 66]) {
-    const half = Math.sqrt(118 * 118 - dy * dy) - 6;
-    wobbly(c, [[cx - half, cy + dy], [cx, cy + dy + 8], [cx + half, cy + dy]], 3, r);
-  }
-  for (const [x, y] of [[132, 312], [190, 298], [556, 296], [662, 284]]) {
-    c.beginPath();
-    c.arc(x, y, 13, 0, Math.PI * 2);
-    c.fill();
-  }
-  c.font = `700 62px ${BATANG}`;
-  c.textAlign = 'center';
-  c.fillText('1610년 1월', cx, 106);
-  c.font = `400 46px ${BATANG}`;
-  c.fillText('작은 별 넷이 곁을 맴돌았다', cx, 498);
-
-  // the lesson on the right
-  c.textAlign = 'left';
-  c.font = `700 58px ${BATANG}`;
-  c.fillText('오늘의 질문', 840, 130);
-  wobbly(c, [[838, 156], [1130, 150]], 3, r);
-  c.font = `400 48px ${BATANG}`;
-  c.fillText('누가 가장 먼저 보았을까?', 840, 244);
-  c.fillStyle = '#f2d878';
-  c.fillText('숙제: 벽의 액자를', 840, 330);
-  c.fillText('끝까지 읽어 올 것', 840, 398);
-  c.strokeStyle = '#f2d878';
-  star(c, 1350, 520, 44);
-  c.stroke();
-  c.strokeStyle = '#f1efe4';
-  wobbly(c, [[1190, 560], [1290, 536]], 3, r);
-  c.fillStyle = 'rgba(241,239,228,0.4)';
-  c.font = `400 30px ${DODUM}`;
-  c.fillText('주번: 창문 닫고 갈 것', 1100, 604);
-
+  draw(c, r);
   // chalk grain: nibble tiny holes out of the strokes
   c.globalCompositeOperation = 'destination-out';
   speckle(c, w, h, 26000, ['rgba(0,0,0,0.75)', 'rgba(0,0,0,0.4)'], 2.6, r);
   ctx.drawImage(chalk, 0, 0);
   speckle(ctx, w, h, 2400, ['rgba(240,240,230,0.13)'], 2, r);
+}
+
+/** First lesson: a striped world, four companions and today's question. */
+function board(ctx, w, h) {
+  chalkboard(ctx, w, h, 41, (c, r) => {
+    // the drawing on the left: a striped world and four small companions
+    const cx = 360, cy = 300;
+    wobbly(c, ring(cx, cy, 118, 112), 3, r);
+    for (const dy of [-58, -18, 26, 66]) {
+      const half = Math.sqrt(118 * 118 - dy * dy) - 6;
+      wobbly(c, [[cx - half, cy + dy], [cx, cy + dy + 8], [cx + half, cy + dy]], 3, r);
+    }
+    for (const [x, y] of [[132, 312], [190, 298], [556, 296], [662, 284]]) {
+      c.beginPath();
+      c.arc(x, y, 13, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.font = `700 62px ${BATANG}`;
+    c.textAlign = 'center';
+    c.fillText('1610년 1월', cx, 106);
+    c.font = `400 46px ${BATANG}`;
+    c.fillText('작은 별 넷이 곁을 맴돌았다', cx, 498);
+
+    // the lesson on the right
+    c.textAlign = 'left';
+    c.font = `700 58px ${BATANG}`;
+    c.fillText('오늘의 질문', 840, 130);
+    wobbly(c, [[838, 156], [1130, 150]], 3, r);
+    c.font = `400 48px ${BATANG}`;
+    c.fillText('누가 가장 먼저 보았을까?', 840, 244);
+    c.fillStyle = '#f2d878';
+    c.fillText('숙제: 벽의 액자를', 840, 330);
+    c.fillText('끝까지 읽어 올 것', 840, 398);
+    c.strokeStyle = '#f2d878';
+    star(c, 1350, 520, 44);
+    c.stroke();
+    c.strokeStyle = '#f1efe4';
+    wobbly(c, [[1190, 560], [1290, 536]], 3, r);
+    c.fillStyle = 'rgba(241,239,228,0.4)';
+    c.font = `400 30px ${DODUM}`;
+    c.fillText('주번: 창문 닫고 갈 것', 1100, 604);
+  });
 }
 
 function clockFace(ctx, w, h) {
@@ -235,7 +241,7 @@ function outside(ctx, w, h) {
   ctx.fillRect(0, 0, w, h);
 }
 
-function notebookPage(ctx, w, h, lines, side) {
+export function notebookPage(ctx, w, h, lines, side, doodle = true) {
   const r = seeded(side === 'L' ? 3 : 4);
   // a little darker than real paper: sunlight in the room brightens it back
   ctx.fillStyle = '#e2dccb';
@@ -264,7 +270,7 @@ function notebookPage(ctx, w, h, lines, side) {
     ctx.font = i === 0 && side === 'L' ? `700 31px ${BATANG}` : `700 24px ${BATANG}`;
     ctx.fillText(line, 62 + (r() - 0.5) * 4, 68 + i * 34);
   });
-  if (side === 'R') {
+  if (side === 'R' && doodle) {
     ctx.strokeStyle = '#2b3556';
     ctx.lineWidth = 3;
     wobbly(ctx, [[214, 420], [318, 420], [318, 474], [214, 474], [214, 420]], 2, r);
@@ -376,7 +382,7 @@ function notes(ctx, w, h) {
 // ------------------------------------------------------ scientist cards ----
 const INK = '#2a2a3c';
 
-function emblem(ctx, kind, x, y, s) {
+export function emblem(ctx, kind, x, y, s) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
@@ -542,13 +548,193 @@ export function glassSlide(ctx, w, h) {
   ctx.restore();
 }
 
+// ------------------------------------------------------ second fragment ----
+const PENCIL = '#27408a';
+
+/** A child's handwriting: every letter sits a little differently. */
+export function scrawl(ctx, text, x, y, size, r, color = PENCIL) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `400 ${size}px ${DODUM}`;
+  let at = x;
+  for (const ch of text) {
+    ctx.save();
+    ctx.translate(at, y + (r() - 0.5) * size * 0.16);
+    ctx.rotate((r() - 0.5) * 0.14);
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+    at += ctx.measureText(ch).width * (0.97 + r() * 0.08);
+  }
+  ctx.restore();
+}
+
+/** The right-hand page in the second chapter: an old page stuck in with tape. */
+export function childPage(ctx, w, h) {
+  const r = seeded(77);
+  notebookPage(ctx, w, h, [], 'R', false);
+  ctx.save();
+  ctx.translate(w / 2 + 6, h / 2);
+  ctx.rotate(-0.035);
+  const pw = w * 0.82, ph = h * 0.86;
+  ctx.fillStyle = 'rgba(70,50,20,0.22)';
+  ctx.fillRect(-pw / 2 + 6, -ph / 2 + 8, pw, ph);
+  ctx.fillStyle = '#efe6c8';
+  ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+  CH2.pages.child.forEach((line, i) => scrawl(ctx, line, -pw / 2 + 22, -ph / 2 + 56 + i * 44, i ? 28 : 24, r));
+  ctx.fillStyle = 'rgba(232,214,150,0.72)';
+  for (const [tx, ty, a] of [[-pw / 2 + 18, -ph / 2 + 4, -0.7], [pw / 2 - 18, ph / 2 - 4, -0.7]]) {
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(a);
+    ctx.fillRect(-34, -11, 68, 22);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/** A note folded once, as it lies on a desk. */
+export function foldnote(ctx, w, h) {
+  const r = seeded(88);
+  ctx.fillStyle = '#f4eedc';
+  ctx.fillRect(0, 0, w, h);
+  speckle(ctx, w, h, 240, ['rgba(120,95,55,0.1)'], 2, r);
+  const fold = ctx.createLinearGradient(0, h * 0.46, 0, h * 0.62);
+  fold.addColorStop(0, 'rgba(90,70,40,0)');
+  fold.addColorStop(0.5, 'rgba(90,70,40,0.28)');
+  fold.addColorStop(1, 'rgba(255,255,255,0.25)');
+  ctx.fillStyle = fold;
+  ctx.fillRect(0, h * 0.46, w, h * 0.16);
+  ctx.strokeStyle = 'rgba(39,64,138,0.75)';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  for (const [y, from, to] of [[0.22, 0.14, 0.82], [0.36, 0.14, 0.62], [0.76, 0.3, 0.72]]) {
+    wobbly(ctx, [[w * from, h * y], [w * (from + to) / 2, h * y - 3], [w * to, h * y]], 4, r);
+  }
+  ctx.strokeStyle = '#c1473a';
+  star(ctx, w * 0.84, h * 0.76, h * 0.12);
+  ctx.stroke();
+}
+
+/** Where each of the six seats sits on the board, in board-picture pixels. */
+const SEAT_BOX = (i) => ({ x: 108 + (i % 2) * 404, y: 122 + Math.floor(i / 2) * 164, w: 372, h: 148 });
+
+function stampMark(ctx, cx, cy, radius, text) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.17);
+  // a round slip of paper, so the red ink shows against the board
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.arc(6, 8, radius * 1.14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f3ead2';
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 1.14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = ctx.fillStyle = 'rgba(190,40,30,0.95)';
+  ctx.lineWidth = radius * 0.07;
+  ctx.beginPath();
+  for (let i = 0; i <= 96; i++) {
+    const a = (i / 96) * Math.PI * 2;
+    const rr = radius * (1 + 0.06 * Math.abs(Math.sin(a * 8)));
+    ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ctx.lineWidth = radius * 0.03;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.82, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const words = text.split(' ');
+  ctx.font = `700 ${radius * 0.36}px ${BATANG}`;
+  words.forEach((word, i) => ctx.fillText(word, 0, (i - (words.length - 1) / 2) * radius * 0.42));
+  ctx.restore();
+}
+
+/** The second lesson on the board: a seating chart that holds name tags. */
+export function seatingBoard(ctx, w, h, { seats, stamp = 0 }) {
+  chalkboard(ctx, w, h, 43, (c, r) => {
+    c.textAlign = 'center';
+    c.font = `700 56px ${BATANG}`;
+    c.fillText(CH2.chart.title, 500, 82);
+    wobbly(c, [[318, 102], [682, 98]], 3, r);
+    c.save();
+    c.translate(62, 372);
+    c.rotate(-Math.PI / 2);
+    c.font = `400 36px ${BATANG}`;
+    c.fillText(CH2.chart.window, 0, 0);
+    c.restore();
+    CH2.seats.forEach((seat, i) => {
+      const box = SEAT_BOX(i);
+      wobbly(c, [[box.x, box.y], [box.x + box.w, box.y], [box.x + box.w, box.y + box.h], [box.x, box.y + box.h], [box.x, box.y]], 3, r);
+      c.textAlign = 'left';
+      c.font = `700 40px ${BATANG}`;
+      c.fillStyle = seat.id === 'me' ? '#f2d878' : '#f1efe4';
+      c.fillText(seat.name, box.x + 18, box.y + 48);
+      c.fillStyle = '#f1efe4';
+      if (!seats[seat.id]) {
+        c.textAlign = 'center';
+        c.font = `400 52px ${BATANG}`;
+        c.fillStyle = 'rgba(241,239,228,0.55)';
+        c.fillText('?', box.x + box.w / 2, box.y + 112);
+        c.fillStyle = '#f1efe4';
+      }
+    });
+    c.textAlign = 'left';
+    c.fillStyle = '#f2d878';
+    c.font = `700 52px ${BATANG}`;
+    c.fillText('위인 별명 놀이', 990, 130);
+    c.fillStyle = '#f1efe4';
+    c.font = `400 42px ${BATANG}`;
+    ['친구 쪽지를 읽고', '액자와 견주어', '이름표를 붙이면', '하나가 남는다!'].forEach((line, i) => c.fillText(line, 996, 206 + i * 58));
+    c.fillStyle = 'rgba(241,239,228,0.45)';
+    c.font = `400 30px ${DODUM}`;
+    c.fillText('검사: 선생님', 996, 540);
+  });
+  // the name tags are paper cards held up by red magnets, drawn over the chalk
+  CH2.seats.forEach((seat, i) => {
+    const card = SCIENTISTS.find((s) => s.id === seats[seat.id]);
+    if (!card) return;
+    const box = SEAT_BOX(i);
+    const x = box.x + 20, y = box.y + 62, cw = box.w - 40, chh = 72;
+    ctx.save();
+    ctx.translate(x + cw / 2, y + chh / 2);
+    ctx.rotate(((i * 37) % 5 - 2) * 0.008);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillRect(-cw / 2 + 5, -chh / 2 + 6, cw, chh);
+    ctx.fillStyle = '#efe7d0';
+    ctx.fillRect(-cw / 2, -chh / 2, cw, chh);
+    ctx.fillStyle = '#23294a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${card.name.length > 4 ? 40 : 46}px ${BATANG}`;
+    ctx.fillText(card.name, 8, 3);
+    ctx.fillStyle = '#b33a30';
+    ctx.beginPath();
+    ctx.arc(-cw / 2 + 24, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.arc(-cw / 2 + 20, -4, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+  // the teacher's stamp lands from a little above
+  if (stamp > 0) stampMark(ctx, 1424, 190, 86 * (2 - Math.min(1, stamp)), '참 잘했어요');
+}
+
 export const PAINTERS = {
   board,
   clock: clockFace,
   stars: starChartArt,
   outside,
-  diaryL: (ctx, w, h) => notebookPage(ctx, w, h, PAGE_LEFT, 'L'),
-  diaryR: (ctx, w, h) => notebookPage(ctx, w, h, PAGE_RIGHT, 'R'),
+  diaryL: (ctx, w, h) => notebookPage(ctx, w, h, CH1.pages.left, 'L'),
+  diaryR: (ctx, w, h) => notebookPage(ctx, w, h, CH1.pages.right, 'R'),
+  foldnote,
   globe: globeMap,
   screen,
   dials: (ctx, w, h) => dials(ctx, w, h, '00000000'),
