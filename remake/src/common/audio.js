@@ -87,6 +87,9 @@ const SOUNDS = {
   open: () => { rustle({ length: 0.07, freq: 900, gain: 0.2, q: 4 }); tone(180, { at: 0.06, length: 0.35, type: 'triangle', gain: 0.07, slide: 90 }); },
   splash: () => rustle({ length: 0.32, freq: 760, gain: 0.07, q: 0.5 }),
   stamp: () => { rustle({ length: 0.09, freq: 420, gain: 0.35, q: 1.4 }); tone(92, { length: 0.16, type: 'triangle', gain: 0.16, slide: -30 }); },
+  // a shoe on a wooden floor: a soft thump with a little grit
+  step: () => { tone(78 + Math.random() * 14, { length: 0.1, type: 'triangle', gain: 0.1, slide: -20 }); rustle({ length: 0.05, freq: 1300, gain: 0.06, q: 0.9 }); },
+  door: () => { rustle({ length: 0.08, freq: 700, gain: 0.25, q: 2 }); tone(110, { at: 0.04, length: 0.22, type: 'triangle', gain: 0.09, slide: -40 }); },
   chime: () => [659.25, 830.61, 987.77, 1318.5].forEach((f, i) => tone(f, { at: i * 0.12, length: 0.9, gain: 0.055 })),
 };
 

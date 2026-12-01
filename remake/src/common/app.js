@@ -43,6 +43,8 @@ export async function boot(part) {
   ]).then((r) => r.slice(0, 6));
 
   const { manifest } = data;
+  // a hub is where pointers are shown for everything around; the first view always is one
+  const isHub = (name) => manifest.views[name]?.hub ?? name === 'home';
   const artCanvas = paintAtlas(manifest.art, part.painters);
   const world = buildScene(data, { textures: { wood, floor, plaster, fabric }, artCanvas, lightImage });
   const scene = new THREE.Scene();
@@ -189,7 +191,7 @@ export async function boot(part) {
       local.copy(anchor).applyMatrix4(camera.matrixWorldInverse);
       const aside = !p.front || p.x <= 24 || p.x >= w - 24;
       const below = !aside && p.y >= h - 90;
-      node.hidden = !(rig.name === 'home' && (aside || below));
+      node.hidden = !(isHub(rig.name) && (aside || below));
       if (node.hidden) continue;
       if (below) under.push({ node, x: p.x });
       else docked[local.x < 0 ? 'left' : 'right'].push({ node, y: p.front ? p.y : h / 2 });
@@ -230,10 +232,10 @@ export async function boot(part) {
     const parent = view.back || 'home';
     UI.setPlace({
       title: view.title,
-      back: name === 'home' ? '' : manifest.views[parent].title,
+      back: isHub(name) ? '' : manifest.views[parent].title,
       action: part.things[name]?.action?.(game) || null,
       onAction: () => { wake(); act(name); },
-      caption: name === 'home' ? '' : captionFor(name),
+      caption: isHub(name) ? '' : captionFor(name),
     });
   }
 
@@ -245,7 +247,22 @@ export async function boot(part) {
     updateBars(name);
     const flight = rig.go(name, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 720, insets());
     invalidate();
-    if (name !== 'home') remember();
+    if (!isHub(name)) remember();
+    await flight;
+    invalidate();
+  }
+
+  /** Walk through several views in one go, with footsteps; the last one is where it ends. */
+  async function walk(path) {
+    const names = path.filter((n, i) => n !== (path[i - 1] ?? rig.name));
+    if (!names.length) return;
+    const last = names[names.length - 1];
+    UI.hideToast();
+    updateBars(last);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const flight = still ? rig.go(last, 0, insets()) : rig.walk(names, { insets: insets(), onStep: () => play('step') });
+    invalidate();
+    if (!isHub(last)) remember();
     await flight;
     invalidate();
   }
@@ -256,7 +273,7 @@ export async function boot(part) {
   }
 
   function back() {
-    if (rig.name !== 'home') go(manifest.views[rig.name].back || 'home');
+    if (!isHub(rig.name)) go(manifest.views[rig.name].back || 'home');
   }
 
   /** Tapping a thing walks up to it first; once there (or if it has no view) it is used. */
@@ -296,6 +313,7 @@ export async function boot(part) {
     get state() { return state; },
     get view() { return rig.name; },
     go: (name) => go(name),
+    walk: (path) => walk(path),
     world,
     save,
     play,
@@ -454,11 +472,19 @@ export async function boot(part) {
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') stepBack(); });
   window.addEventListener('popstate', () => {
     stepBack();
-    if (rig.name !== 'home' || UI.sheetOpen()) remember();
+    if (!isHub(rig.name) || UI.sheetOpen()) remember();
   });
   UI.onSheetOpen(remember);
 
   canvas.addEventListener('webglcontextrestored', invalidate);
+
+  if (part.ambient) {
+    const every = 1000 / (part.ambient.hz || 12);
+    setInterval(() => {
+      if (document.hidden || rig.flight || UI.sheetOpen()) return;
+      if (part.ambient.step(performance.now() / 1000, game)) invalidate();
+    }, every);
+  }
 
   setSound(state.sound);
   part.setup?.(game);
@@ -482,7 +508,7 @@ export async function boot(part) {
 
   if (new URLSearchParams(location.search).has('debug')) {
     window.__nc = {
-      rig, renderer, scene, camera, invalidate, go, act, hot,
+      rig, renderer, scene, camera, invalidate, go, walk, act, hot,
       info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ms: readyMs }),
       pickAt: pick,
       screenOf: (name) => screenPoint(byName.get(name).center),

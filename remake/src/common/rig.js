@@ -44,7 +44,7 @@ export class Rig {
     const need = (distance) => 2 * Math.atan(half / distance);
     // On narrow screens widen the lens first, then step back if that is not enough.
     let fov = need(pos.distanceTo(look));
-    const maxFov = THREE.MathUtils.degToRad(name === 'home' ? 72 : 56);
+    const maxFov = THREE.MathUtils.degToRad(name === 'home' || v.hub ? 72 : 56);
     if (fov > maxFov) {
       const wanted = half / Math.tan(maxFov / 2);
       const back = pos.clone().sub(look).normalize().multiplyScalar(wanted).add(look);
@@ -88,6 +88,33 @@ export class Rig {
     });
   }
 
+  /**
+   * Walk through several views as one continuous path (doorways included): the
+   * camera follows a smooth curve at walking pace, with a faint bob.
+   */
+  walk(names, { insets = this.insets, speed = 1.6, stride = 0.74, onStep } = {}) {
+    const from = { pos: this.camera.position.clone(), look: this.lookPoint(), fov: this.camera.fov, exposure: this.exposure, shift: this.shift };
+    this.name = names[names.length - 1];
+    this.insets = insets;
+    const stops = [from, ...names.map((n) => this.target(n))];
+    this.yaw = 0;
+    this.pitch = 0;
+    this.zoom = 1;
+    if (this.flight) this.flight.resolve(false);
+    const gaps = stops.slice(1).map((s, i) => s.pos.distanceTo(stops[i].pos));
+    const total = gaps.reduce((sum, g) => sum + g, 0);
+    const reach = [0];
+    gaps.forEach((g, i) => reach.push(reach[i] + g / (total || 1)));
+    const curve = (key) => new THREE.CatmullRomCurve3(stops.map((s) => s[key]), false, 'centripetal');
+    const ms = clamp((total / speed) * 1000, 1100, 9000);
+    return new Promise((resolve) => {
+      this.flight = {
+        to: stops[stops.length - 1], start: null, ms, resolve,
+        walk: { stops, reach, total, pos: curve('pos'), look: curve('look'), stride, onStep, steps: -1 },
+      };
+    });
+  }
+
   lookPoint() {
     const dir = new THREE.Vector3();
     this.camera.getWorldDirection(dir);
@@ -127,12 +154,53 @@ export class Rig {
     cam.updateMatrixWorld();
   }
 
+  /** The camera pose a moment into a walk. */
+  walkPose(f, t) {
+    const w = f.walk;
+    // brisk in the middle, gentle at both ends
+    const u = clamp(0.55 * t + 0.45 * t * t * (3 - 2 * t), 0, 1);
+    let i = 0;
+    while (i < w.reach.length - 2 && u > w.reach[i + 1]) i++;
+    const span = w.reach[i + 1] - w.reach[i] || 1;
+    const frac = clamp((u - w.reach[i]) / span, 0, 1);
+    const at = (i + frac) / (w.stops.length - 1);
+    const a = w.stops[i], b = w.stops[i + 1];
+    const mix = frac * frac * (3 - 2 * frac);
+    const pos = w.pos.getPoint(at);
+    const dist = u * w.total;
+    const steps = Math.floor(dist / w.stride);
+    if (steps !== w.steps) {
+      w.onStep?.(steps);
+      w.steps = steps;
+    }
+    // a step is a small dip and rise; none at the very start or end
+    pos.y += Math.sin((dist / w.stride) * Math.PI) * 0.012 * Math.sin(Math.PI * t) ** 0.6;
+    return {
+      pos, look: w.look.getPoint(at),
+      fov: a.fov + (b.fov - a.fov) * mix,
+      exposure: a.exposure + (b.exposure - a.exposure) * mix,
+      shift: a.shift + (b.shift - a.shift) * mix,
+    };
+  }
+
   /** Advance a flight. Returns true while the camera is still moving. */
   update(now) {
     const f = this.flight;
     if (!f) return false;
     if (f.start === null) f.start = now;
     const t = clamp((now - f.start) / f.ms, 0, 1);
+    if (f.walk) {
+      this.pose = this.walkPose(f, t);
+      this.apply();
+      if (t >= 1) {
+        this.pose = f.to;
+        this.flight = null;
+        this.apply();
+        f.resolve(true);
+        return false;
+      }
+      return true;
+    }
     const k = ease(t);
     this.pose = {
       pos: f.from.pos.clone().lerp(f.to.pos, k),

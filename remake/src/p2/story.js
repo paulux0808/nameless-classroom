@@ -1,0 +1,23 @@
+// Words of Part 2. Everything the player reads lives here or in the chapters' own files.
+export const TEXT = {
+  series: '네임리스 2편 · 내 이름',
+  title: '네임리스 프로젝트',
+  lead: '1943년, 뉴멕시코의 어느 고원.',
+  will: '“당신은 이 연구소의 책임자입니다.\n이름은 알려 드릴 수 없습니다.\n올라오는 보고서를 읽고, 걸어가서 확인하고,\n승인하거나 되돌려 보내십시오.”',
+  help: '반짝이는 별을 누르면 다가가거나 걸어가요. 화면을 밀면 둘러보고, 두 손가락으로 확대해요.',
+  start: '사무실에 들어가기',
+  resume: '이어서 하기',
+  restart: '처음부터',
+  startTip: '책상 위의 서류함부터 보세요.',
+  resumeTip: '이어서 시작해요.',
+  chapter: '1943년 봄',
+  chapterTitle: '사무실',
+  hintLabel: '비서',
+  hintTitle: '비서',
+  moreHint: '조금 더 알려 주세요',
+  noMoreHint: '제가 드릴 말씀은 여기까지입니다.',
+  progress: (count) => `처리한 보고서 ${count}건, 모두 8건`,
+  looks: {},
+  actions: {},
+  card: { kicker: '네임리스 프로젝트', ok: '계속' },
+};
