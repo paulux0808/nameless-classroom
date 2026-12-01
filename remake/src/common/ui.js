@@ -107,10 +107,10 @@ export function openOverlay(root, { onClose, dismissable = true, focus } = {}) {
   if (dismissable) opened();
 }
 
-export function openSheet(kind, children, { onClose, dismissable = true, label } = {}) {
+export function openSheet(kind, children, { onClose, dismissable = true, label, rootClass = '' } = {}) {
   const panel = el('div', { class: `panel ${kind}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': label || '', tabindex: '-1' }, children);
   if (dismissable) panel.prepend(button('×', 'close', closeSheet, { 'aria-label': '닫기' }));
-  const root = el('div', { class: 'sheet' }, panel);
+  const root = el('div', { class: `sheet ${rootClass}`.trim() }, panel);
   // only a press that starts and ends on the dimmed backdrop closes the sheet
   let fromBackdrop = false;
   root.addEventListener('pointerdown', (e) => { fromBackdrop = e.target === root; });

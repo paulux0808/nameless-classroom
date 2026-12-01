@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 // Metres covered by one repeat of each tiling detail texture.
-export const TILE = { wood: 0.9, floor: 2.4, plaster: 1.8, fabric: 0.32 };
+export const TILE = { wood: 0.9, floor: 2.4, plaster: 1.8, fabric: 0.32, lino: 2.4, concrete: 2.4 };
 
 export function rng(seed) {
   let s = seed >>> 0 || 1;
@@ -111,9 +111,11 @@ export class Builder {
     const {
       mat = 'matte', color = '#ffffff', pos, rot, scale, density = 1, receive = true,
       occlude = true, visible = true, swapUv = false, jitter = 0.025, emissive = null,
-      albedo = null, uvLocal = null, name = mat, lmSize = null,
+      albedo = null, uvLocal = null, name = mat, lmSize = null, vertexColor = false,
     } = opts;
     const geom = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+    // painted vertices: the geometry's own colours are kept and tinted by `color` (white leaves them as they are)
+    const own = vertexColor && geom.attributes.color ? Float32Array.from(geom.attributes.color.array) : null;
     if (!geom.attributes.normal) geom.computeVertexNormals();
     geom.clearGroups();
     const count = geom.attributes.position.count;
@@ -144,9 +146,7 @@ export class Builder {
     const k = 1 + (this.random() - 0.5) * 2 * jitter;
     const col = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      col[i * 3] = Math.min(1, base[0] * k);
-      col[i * 3 + 1] = Math.min(1, base[1] * k);
-      col[i * 3 + 2] = Math.min(1, base[2] * k);
+      for (let c = 0; c < 3; c++) col[i * 3 + c] = Math.min(1, (own ? own[i * 3 + c] : 1) * base[c] * k);
     }
     geom.setAttribute('color', new THREE.BufferAttribute(col, 3));
 

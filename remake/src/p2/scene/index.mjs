@@ -20,10 +20,10 @@ const STYLE = {
   office: { lower: C.pine, upper: C.plasterWarm, dado: 1.0, mat: 'plaster', lowerMat: 'wood' },
   hall: { lower: C.olive, upper: C.plaster, dado: 1.1 },
   theory: { lower: C.green, upper: C.plaster, dado: 0.95 },
-  lab: { lower: '#cdd8c8', upper: '#e6e7d8', dado: 1.5 },
+  lab: { lower: '#bfd0cb', upper: '#dfe6e6', dado: 1.5 },
   shop: { lower: C.oliveDark, upper: C.plasterGrey, dado: 1.2 },
-  hut: { lower: C.concrete, upper: C.concrete, dado: 0 },
-  home: { lower: '#8a5a45', upper: '#d9c7a3', dado: 0.95 },
+  hut: { lower: '#98a1a5', upper: '#a9b1b4', dado: 0, mat: 'concrete' },
+  home: { lower: '#4f5f66', upper: '#b9c3c6', dado: 0.95 },
 };
 
 /** The four inner faces of a room; `solid` lists the sides that hold openings (from layout). */
@@ -59,14 +59,14 @@ export function build() {
   const b = new Builder(19430416);
 
   // -------- floors and ceilings
-  shell(b, { ...ROOMS.office, h: H, floor: { mat: 'floor', color: '#f0e2cf', swapUv: true, name: 'floor' }, beams: { along: 'z', every: 2.2 } });
-  shell(b, { ...ROOMS.theory, h: H, floor: { mat: 'floor', color: '#d8c3a3', name: 'floor' }, beams: { along: 'x', every: 2.4, size: [0.14, 0.2] } });
-  shell(b, { ...ROOMS.lab, h: H, floor: { mat: 'plaster', color: '#a7ae8a', name: 'lino' } });
-  shell(b, { ...ROOMS.shop, h: H, floor: { mat: 'plaster', color: '#a8a493', name: 'concrete' } });
-  shell(b, { ...ROOMS.hut, h: H, floor: { mat: 'plaster', color: '#9d9887', name: 'concrete' } });
-  shell(b, { ...ROOMS.home, h: H, floor: { mat: 'floor', color: '#e9d9c1', swapUv: true, name: 'floor' }, beams: { along: 'x', every: 2.4 } });
+  shell(b, { ...ROOMS.office, h: H, floor: { mat: 'lino', color: '#8fa3a1', name: 'lino' }, beams: { along: 'z', every: 2.2 } });
+  shell(b, { ...ROOMS.theory, h: H, floor: { mat: 'lino', color: '#a1aeab', name: 'lino' }, beams: { along: 'x', every: 2.4, size: [0.14, 0.2] } });
+  shell(b, { ...ROOMS.lab, h: H, floor: { mat: 'lino', color: '#7f9c94', name: 'lino' } });
+  shell(b, { ...ROOMS.shop, h: H, floor: { mat: 'concrete', color: '#c4cacd', name: 'concrete' } });
+  shell(b, { ...ROOMS.hut, h: H, floor: { mat: 'concrete', color: '#aeb6b9', name: 'concrete' } });
+  shell(b, { ...ROOMS.home, h: H, floor: { mat: 'wood', color: '#6e787b', name: 'floor' }, beams: { along: 'x', every: 2.4 } });
   const hall = ROOMS.hall;
-  shell(b, { ...hall, h: H, floor: { mat: 'plaster', color: '#9a9d78', name: 'hallbase' } });
+  shell(b, { ...hall, h: H, floor: { mat: 'lino', color: '#7c8f8a', name: 'hallbase' } });
 
   // -------- faces
   roomFaces(b, 'office', { north: [OPENINGS.hallS[0]], south: OPENINGS.officeSouth, west: OPENINGS.officeWest });
@@ -91,10 +91,10 @@ export function build() {
   OPENINGS.labNorth.forEach((o) => cut(b, { axis: 'x', at: WALL.north, o, trimSides: [1], window: 1 }));
 
   // -------- the view outside every window (far enough away to read as a backdrop)
-  outside(b, { pos: [-12, 4.2, 7], rot: [0, Math.PI / 2, 0] });      // west
-  outside(b, { pos: [8.4, 4.2, -12], rot: [0, 0, 0] });              // north
-  outside(b, { pos: [8.4, 4.2, 26], rot: [0, Math.PI, 0] });         // south
-  outside(b, { pos: [32, 4.2, 7], rot: [0, -Math.PI / 2, 0] });      // east, through the doorway
+  outside(b, { pos: [-12, 3.1, 7], rot: [0, Math.PI / 2, 0] });      // west
+  outside(b, { pos: [8.4, 3.1, -12], rot: [0, 0, 0] });              // north
+  outside(b, { pos: [8.4, 3.1, 26], rot: [0, Math.PI, 0] });         // south
+  outside(b, { pos: [32, 3.1, 7], rot: [0, -Math.PI / 2, 0] });      // east, through the doorway
 
   // -------- rooms
   buildOffice(b);

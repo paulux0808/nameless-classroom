@@ -1,12 +1,12 @@
-// Dry high-desert light (linear values, irradiance units): a low sun from the south-west.
+// Cold, hard light (linear values, irradiance units): a pale overcast sky and a thin white sun low in the south-west.
 const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 const times = (c, k) => c.map((x) => x * k);
 
 export const LIGHTING = {
-  sunDir: norm([-0.85, 0.72, 0.5]),
-  sunColor: times([1.0, 0.8, 0.55], 9.0),
-  sunSpread: 0.016,
-  skyZenith: times([0.55, 0.7, 1.0], 15.0),
-  skyHorizon: times([1.0, 0.9, 0.75], 17.0),
-  ground: times([0.5, 0.4, 0.28], 7.0),
+  sunDir: norm([-0.85, 0.62, 0.5]),
+  sunColor: times([0.82, 0.93, 1.0], 5.0),
+  sunSpread: 0.03,
+  skyZenith: times([0.5, 0.64, 0.86], 7.0),
+  skyHorizon: times([0.72, 0.82, 0.94], 8.5),
+  ground: times([0.34, 0.4, 0.46], 3.0),
 };

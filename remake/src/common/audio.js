@@ -90,6 +90,9 @@ const SOUNDS = {
   // a shoe on a wooden floor: a soft thump with a little grit
   step: () => { tone(78 + Math.random() * 14, { length: 0.1, type: 'triangle', gain: 0.1, slide: -20 }); rustle({ length: 0.05, freq: 1300, gain: 0.06, q: 0.9 }); },
   door: () => { rustle({ length: 0.08, freq: 700, gain: 0.25, q: 2 }); tone(110, { at: 0.04, length: 0.22, type: 'triangle', gain: 0.09, slide: -40 }); },
+  // the blast, far off: a long low rumble with a sine falling under it
+  boom: () => { rustle({ length: 2.6, freq: 110, gain: 0.7, q: 0.4 }); tone(64, { length: 2.0, gain: 0.22, slide: -34 }); tone(44, { at: 0.12, length: 2.3, gain: 0.18, slide: -12 }); },
+  beep: () => tone(880, { length: 0.12, type: 'square', gain: 0.028 }),
   chime: () => [659.25, 830.61, 987.77, 1318.5].forEach((f, i) => tone(f, { at: i * 0.12, length: 0.9, gain: 0.055 })),
 };
 

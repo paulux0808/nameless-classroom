@@ -36,8 +36,10 @@ export class Rig {
     const v = this.spec(name);
     const pos = new THREE.Vector3(...v.pos);
     const look = new THREE.Vector3(...v.look);
-    const [w, h] = v.frame;
     const { top, bottom } = this.insets;
+    // a waypoint on a walk keeps whatever lens it names and never backs away
+    if (v.fov) return { pos, look, fov: v.fov, exposure: v.exposure ?? 1, shift: clamp((bottom - top) / 2 / this.height, -0.15, 0.15) };
+    const [w, h] = v.frame;
     // the subject has to fit in the part of the screen the bars leave free
     const free = clamp(1 - (top + bottom) / this.height, 0.55, 1);
     const half = Math.max(h / 2 / free, w / 2 / this.aspect);
@@ -48,7 +50,9 @@ export class Rig {
     if (fov > maxFov) {
       const wanted = half / Math.tan(maxFov / 2);
       const back = pos.clone().sub(look).normalize().multiplyScalar(wanted).add(look);
-      back.clamp(this.limits.min, this.limits.max);
+      // a view inside a room may only step back as far as that room allows
+      const room = v.bounds ? new THREE.Box3(new THREE.Vector3(...v.bounds[0]), new THREE.Vector3(...v.bounds[1])) : this.limits;
+      back.clamp(room.min, room.max);
       pos.copy(back);
       fov = need(pos.distanceTo(look));
     }

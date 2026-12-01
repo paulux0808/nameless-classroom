@@ -1,7 +1,8 @@
 // Rooms as shells: floors, ceilings and walls with doorways and windows, trimmed like a wartime
 // wooden building. Plan view: x runs east, z runs south. Every wall is described by its
 // centre line, so two rooms can share one wall and each gets its own painted face.
-import { quad, rbox, box, bar, puck, V3 } from '../../kit/shapes.mjs';
+import { quad, box, bar, puck, V3 } from '../../kit/shapes.mjs';
+import { rbox } from './rb.mjs';
 import { C } from './palette.mjs';
 
 /** Flat rectangle in a vertical plane. axis 'x': the plane z = at (runs along x); 'z': the plane x = at. */
@@ -170,19 +171,19 @@ export function shell(b, { x0, z0, x1, z1, h, floor, ceiling = C.ceiling, beams 
 }
 
 /** A ceiling lamp: a glowing fitting plus the light it casts. */
-export function ceilingLight(b, { pos, kind = 'tube', color = [1.0, 0.86, 0.62], power = 2.4, rot = 0 }) {
+export function ceilingLight(b, { pos, kind = 'tube', color = [0.8, 0.93, 1.0], power = 2.4, rot = 0 }) {
   const [x, y, z] = pos;
   if (kind === 'tube') {
     b.at({ pos: [x, y, z], rot: [0, rot, 0] }, () => {
       b.add(rbox(1.25, 0.05, 0.2, 0.012, 1), { mat: 'metal', color: C.enamel, pos: [0, -0.025, 0], density: 0.2 });
-      b.add(rbox(1.15, 0.012, 0.13, 0.004, 1), { mat: 'matte', color: '#fff6df', pos: [0, -0.056, 0], emissive: [0.65, 0.58, 0.42], receive: false, density: 0.1 });
+      b.add(rbox(1.15, 0.012, 0.13, 0.004, 1), { mat: 'matte', color: '#eef8ff', pos: [0, -0.056, 0], emissive: [0.5, 0.64, 0.78], receive: false, density: 0.1 });
     });
     b.light({ pos: [x, y - 0.1, z], radius: 0.4, color: color.map((v) => v * power) });
   } else {
     // pendant with a white glass globe
     b.add(bar(V3(x, y, z), V3(x, y - 0.5, z), 0.007, 6), { mat: 'metal', color: C.steelDark });
     b.add(puck(0.17, 0.02, 0.006, 20), { mat: 'metal', color: C.enamel, pos: [x, y - 0.52, z], rot: [Math.PI, 0, 0] });
-    b.add(puck(0.15, 0.04, 0.015, 24), { mat: 'matte', color: '#fbf3dc', pos: [x, y - 0.57, z], emissive: [0.6, 0.48, 0.3], density: 0.1 });
+    b.add(puck(0.15, 0.04, 0.015, 24), { mat: 'matte', color: '#f1f8ff', pos: [x, y - 0.57, z], emissive: [0.5, 0.6, 0.72], density: 0.1 });
     b.light({ pos: [x, y - 0.6, z], radius: 0.1, color: color.map((v) => v * power) });
   }
 }

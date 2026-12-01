@@ -35,22 +35,27 @@ export async function boot(part) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NeutralToneMapping;
 
-  const [data, wood, floor, plaster, fabric, lightImage] = await Promise.all([
+  // a part may add its own surface textures (listed by name in part.textures)
+  const extraNames = part.textures || [];
+  const loaded = await Promise.all([
     loadScene(),
     loadImage('wood.webp'), loadImage('floor.webp'), loadImage('plaster.webp'), loadImage('fabric.webp'),
     loadImage('light.webp'),
     loadFonts(),
-  ]).then((r) => r.slice(0, 6));
+    ...extraNames.map((n) => loadImage(`${n}.webp`)),
+  ]);
+  const [data, wood, floor, plaster, fabric, lightImage] = loaded;
+  const extraTextures = Object.fromEntries(extraNames.map((n, i) => [n, loaded[7 + i]]));
 
   const { manifest } = data;
   // a hub is where pointers are shown for everything around; the first view always is one
   const isHub = (name) => manifest.views[name]?.hub ?? name === 'home';
   const artCanvas = paintAtlas(manifest.art, part.painters);
-  const world = buildScene(data, { textures: { wood, floor, plaster, fabric }, artCanvas, lightImage });
+  const world = buildScene(data, { textures: { wood, floor, plaster, fabric, ...extraTextures }, artCanvas, lightImage });
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(part.background); // only ever glimpsed past a window backdrop
   scene.add(world.root);
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 30);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 64);
   const rig = new Rig(camera, manifest.views, part.cameraLimits);
 
   // ------------------------------------------------------------ loop ----
@@ -74,7 +79,9 @@ export async function boot(part) {
 
   function tick(now) {
     raf = 0;
+    const flying = rig.flight !== null;
     let busy = rig.update(now);
+    if (flying && rig.flight === null) busy = true; // one more frame for the pose the flight ended on, so the stars come back
     for (const tw of [...tweens]) {
       if (tw.start === null) tw.start = now;
       const t = Math.min(1, (now - tw.start) / tw.ms);
@@ -116,12 +123,15 @@ export async function boot(part) {
     invalidate();
   }
 
+  // a sheet that covers the foot of the screen (a conversation) asks the view to keep clear of it
+  let sheetBottom = 0;
+
   /** How much of the screen the bars cover, so a view can keep clear of them. */
   function insets() {
     const header = document.getElementById('top').getBoundingClientRect();
     const caption = document.getElementById('caption');
     const footer = (caption.textContent ? caption : document.getElementById('bar')).getBoundingClientRect();
-    return { top: Math.max(0, header.bottom - 18), bottom: Math.max(0, canvas.clientHeight - footer.top) };
+    return { top: Math.max(0, header.bottom - 18), bottom: Math.max(sheetBottom, canvas.clientHeight - footer.top, 0) };
   }
 
   // ---------------------------------------------------------- things ----
@@ -252,6 +262,46 @@ export async function boot(part) {
     invalidate();
   }
 
+  /** Keep the current view clear of the bottom `px` pixels (0 to let go): the room slides up beside a sheet. */
+  function frame(px) {
+    sheetBottom = Math.max(0, Math.round(px));
+    const flight = rig.go(rig.name, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420, insets());
+    invalidate();
+    return flight;
+  }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /** Fade out, appear at another view, fade in (a door, a drive, a change of day). */
+  async function cut(name, { sound = 'door', hold = 260 } = {}) {
+    const fade = document.getElementById('fade');
+    UI.hideToast();
+    fade.className = 'on';
+    await sleep(340);
+    sheetBottom = 0;
+    play(sound);
+    updateBars(name);
+    await rig.go(name, 0, insets());
+    if (!isHub(name)) remember();
+    placeMarkers();
+    invalidate();
+    await sleep(hold);
+    fade.className = '';
+    await sleep(340);
+  }
+
+  /** A burst of white that fades slowly. */
+  async function flash() {
+    const fade = document.getElementById('fade');
+    fade.className = 'flash';
+    await sleep(60);
+    fade.className = 'flash on';
+    await sleep(900);
+    fade.className = 'flash';
+    await sleep(2200);
+    fade.className = '';
+  }
+
   /** Walk through several views in one go, with footsteps; the last one is where it ends. */
   async function walk(path) {
     const names = path.filter((n, i) => n !== (path[i - 1] ?? rig.name));
@@ -314,6 +364,12 @@ export async function boot(part) {
     get view() { return rig.name; },
     go: (name) => go(name),
     walk: (path) => walk(path),
+    cut,
+    flash,
+    frame,
+    sleep,
+    get camera() { return camera; },
+    get rig() { return rig; },
     world,
     save,
     play,

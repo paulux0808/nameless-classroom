@@ -106,6 +106,48 @@ function fabricTexture(size) {
   });
 }
 
+
+/** Asphalt-tile linoleum: 30 cm squares in two tones, speckled, with dark joints. Greyscale; the paint colour tints it. */
+function linoTexture(size) {
+  const n = makeNoise(131), n2 = makeNoise(137), n3 = makeNoise(149);
+  const cells = 8; // 2.4 m tile -> 30 cm squares
+  return render(size, (u, v, px, py) => {
+    const cx = Math.floor(u * cells), cy = Math.floor(v * cells);
+    const dark = (cx + cy) & 1;
+    let g = dark ? 0.6 : 0.84;
+    const fu = u * cells - cx, fv = v * cells - cy;
+    // each tile has its own drift in tone, and a slow mottle across the room
+    g *= 0.94 + ((Math.sin((cx * 12.9898 + cy * 78.233) * 43758.5453) * 0.5 + 0.5) % 1) * 0.1;
+    g *= 0.96 + (n(u * 6, v * 6, 6, 6) - 0.5) * 0.08;
+    // fine flecks, like chipped asphalt
+    const fleck = n2(u * 160, v * 160, 160, 160);
+    if (fleck > 0.86) g *= 0.8; else if (fleck < 0.1) g *= 1.1;
+    g += (n3(u * 90, v * 90, 90, 90) - 0.5) * 0.05;
+    // joints and slightly rounded tile edges
+    const edge = Math.min(fu, 1 - fu, fv, 1 - fv) * (size / cells);
+    if (edge < 0.9) g *= 0.45;
+    else if (edge < 2.2) g *= 0.9;
+    return [g, g, g];
+  });
+}
+
+/** Poured concrete: pitted, with saw-cut joints every 1.2 m. */
+function concreteTexture(size) {
+  const n = makeNoise(151), n2 = makeNoise(157), n3 = makeNoise(163);
+  return render(size, (u, v) => {
+    let g = 0.8 + (n(u * 4, v * 4, 4, 4) - 0.5) * 0.12 + (n2(u * 48, v * 48, 48, 48) - 0.5) * 0.08 + (n3(u * 128, v * 128, 128, 128) - 0.5) * 0.06;
+    const pit = n3(u * 96 + 7, v * 96 + 3, 96, 96);
+    if (pit > 0.9) g *= 0.72;
+    // trowel sweeps
+    g += (Math.sin((u * 3 + n(u * 2, v * 2, 2, 2) * 2) * Math.PI * 2) * 0.012);
+    const ju = Math.abs(((u * 2) % 1 + 1) % 1 - 0), jv = Math.abs(((v * 2) % 1 + 1) % 1 - 0);
+    const line = Math.min(ju, 1 - ju, jv, 1 - jv) * (size / 2);
+    if (line < 0.9) g *= 0.6;
+    else if (line < 1.8) g *= 0.9;
+    return [g, g, g];
+  });
+}
+
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 
 function linearAverage(data) {
@@ -120,6 +162,8 @@ export async function writeTextures(outDir) {
     ['floor', 1024, floorTexture, 82],
     ['plaster', 256, plasterTexture, 80],
     ['fabric', 128, fabricTexture, 85],
+    ['lino', 512, linoTexture, 84],
+    ['concrete', 512, concreteTexture, 82],
   ];
   const averages = {};
   for (const [name, size, make, quality] of specs) {

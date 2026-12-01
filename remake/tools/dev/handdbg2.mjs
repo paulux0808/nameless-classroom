@@ -1,0 +1,10 @@
+import * as THREE from 'three';
+import { limb } from '../../src/kit/figure/limb.mjs';
+const pts = [[-0.0285, 0.096, 0], [-0.0285, 0.125, 0.002], [-0.0285, 0.143, 0.005], [-0.0285, 0.159, 0.008]];
+const g = limb(pts, [0.007, 0.0067, 0.006, 0.005], { sides: 6, steps: 2 });
+g.computeBoundingBox();
+console.log('limb bbox', g.boundingBox.min.toArray().map((v) => v.toFixed(3)), g.boundingBox.max.toArray().map((v) => v.toFixed(3)));
+const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+const fr = c.computeFrenetFrames(6, false);
+console.log('normals', fr.normals.map((v) => v.toArray().map((x) => x.toFixed(2)).join(',')));
+console.log('binormals', fr.binormals.map((v) => v.toArray().map((x) => x.toFixed(2)).join(',')));

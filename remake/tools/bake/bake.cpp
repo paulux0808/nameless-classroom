@@ -458,9 +458,20 @@ struct Baker {
       V3 e = sum * (1.0f / sunSamples);
       for (const Light& l : s.lights) {
         V3 ls;
-        for (int k = 0; k < lampSamples; k++) {
+        // surfaces close to a lamp see it change a lot from one side to the other, so they get
+        // more samples; every sample set is stratified over the lamp's sphere and turned a
+        // different amount at each texel, which turns what is left into fine grain
+        const Surface c0 = jittered(i, r);
+        float near = length(l.pos - c0.p);
+        int more = std::min(8, std::max(1, (int)std::ceil(l.radius * 3.0f / std::max(near, 0.3f))));
+        int n = lampSamples * more;
+        float r1 = r.f(), r2 = r.f();
+        for (int k = 0; k < n; k++) {
           Surface sf = jittered(i, r);
-          float z = r.f() * 2 - 1, a = r.f() * 2 * PI, q = std::sqrt(std::max(0.0f, 1 - z * z));
+          float zz = (k + r.f()) / n + r1;
+          zz -= std::floor(zz);
+          float z = zz * 2 - 1;
+          float a = (radicalInverse(k) + r2) * 2 * PI, q = std::sqrt(std::max(0.0f, 1 - z * z));
           V3 target = l.pos + V3(q * std::cos(a), z, q * std::sin(a)) * l.radius;
           V3 o = sf.p + sf.ng * 0.0012f;
           V3 to = target - o;
@@ -471,7 +482,7 @@ struct Baker {
           if (c <= 0) continue;
           if (!bvh.trace(o, d, dist - 0.002f, true, tri, th, uh, vh)) ls += l.color * (c / std::max(dist * dist, 0.1f));
         }
-        e += ls * (1.0f / lampSamples);
+        e += ls * (1.0f / n);
       }
       out[i] = e;
     });
@@ -523,7 +534,7 @@ struct Baker {
   }
 
   /** Edge-aware blur in world space, so chart boundaries stay invisible. */
-  std::vector<V3> denoise(const std::vector<V3>& in, float radiusTexels) const {
+  std::vector<V3> denoise(const std::vector<V3>& in, float radiusTexels, float maxRadius = 0.075f) const {
     const float cell = 0.04f;
     auto key = [&](int x, int y, int z) { return ((uint64_t)(x + 1024) << 42) | ((uint64_t)(y + 1024) << 21) | (uint64_t)(z + 1024); };
     std::unordered_map<uint64_t, std::vector<uint32_t>> hash;
@@ -535,7 +546,7 @@ struct Baker {
     std::vector<V3> out(live.size());
     parallelFor(live.size(), [&](size_t i) {
       // invalid texels reach further so they can borrow light from outside
-      float radius = std::min(0.075f, spacing[i] * radiusTexels * (valid[i] ? 1.0f : 3.0f));
+      float radius = std::min(maxRadius, spacing[i] * radiusTexels * (valid[i] ? 1.0f : 3.0f));
       float sigma = radius * 0.55f;
       int x0 = (int)std::floor((pos[i].x - radius) / cell), x1 = (int)std::floor((pos[i].x + radius) / cell);
       int y0 = (int)std::floor((pos[i].y - radius) / cell), y1 = (int)std::floor((pos[i].y + radius) / cell);
@@ -615,15 +626,17 @@ int main(int argc, char** argv) {
   Baker baker(s, bvh);
   std::fprintf(stderr, "bake: %zu triangles, %zu texels\n", s.tris.size(), baker.live.size());
 
-  std::vector<V3> direct = baker.direct(sunSamples, std::max(4, sunSamples / 4));
+  std::vector<V3> direct = baker.direct(sunSamples, std::max(6, sunSamples / 3));
   std::vector<V3> total = direct;
   const int bounces = 3;
   for (int pass = 0; pass < bounces; pass++) {
     bool last = pass == bounces - 1;
     std::vector<V3> source = baker.image(total, 4);
     std::vector<V3> indirect = baker.gather(source, last ? hemiSamples : std::max(16, hemiSamples / 3), 101 + pass * 977, pass == 0);
-    indirect = baker.denoise(indirect, 3.2f);
-    if (last) indirect = baker.denoise(indirect, 2.0f);
+    // indirect light is low-frequency, so it can be smoothed over a wide area; the sparse
+    // samples that reach in through small windows would otherwise show as blotches
+    indirect = baker.denoise(indirect, 5.0f, 0.22f);
+    if (last) indirect = baker.denoise(indirect, 3.0f, 0.14f);
     for (size_t i = 0; i < total.size(); i++) total[i] = direct[i] + indirect[i];
     std::fprintf(stderr, "bake: bounce %d done\n", pass + 1);
   }
