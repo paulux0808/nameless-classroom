@@ -130,6 +130,7 @@ export function buildScene({ manifest, blob }, { textures, artCanvas, lightImage
   const groups = {};
   for (const [name, { pivot, axisX, axisZ }] of Object.entries(manifest.groups)) {
     const g = new THREE.Group();
+    g.name = name; // lets tests look a moving part up
     g.position.fromArray(pivot);
     g.userData = { pivot, axisX: new THREE.Vector3(...axisX), axisZ: new THREE.Vector3(...axisZ) };
     groups[name] = g;

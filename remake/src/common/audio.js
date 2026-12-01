@@ -47,7 +47,39 @@ function rustle({ at = 0, length = 0.18, freq = 2400, gain = 0.07, q = 0.8 } = {
   src.start(t);
 }
 
+/** A flat, synthetic voice: a buzz run through two moving vowel resonances, H-E-L-P. */
+function voice() {
+  const t0 = ctx.currentTime + 0.02;
+  rustle({ at: 0, length: 0.09, freq: 1700, gain: 0.35, q: 0.9 });
+  const buzz = ctx.createOscillator();
+  buzz.type = 'sawtooth';
+  buzz.frequency.setValueAtTime(124, t0 + 0.07);
+  buzz.frequency.linearRampToValueAtTime(100, t0 + 0.5);
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, t0 + 0.06);
+  amp.gain.linearRampToValueAtTime(0.2, t0 + 0.12);
+  amp.gain.setValueAtTime(0.2, t0 + 0.4);
+  amp.gain.linearRampToValueAtTime(0.0001, t0 + 0.52);
+  amp.connect(ctx.destination);
+  for (const [f0, f1, gain] of [[530, 360, 1], [1840, 1250, 0.45]]) {
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 7;
+    band.frequency.setValueAtTime(f0, t0 + 0.07);
+    band.frequency.setValueAtTime(f0, t0 + 0.24);
+    band.frequency.linearRampToValueAtTime(f1, t0 + 0.34);
+    const level = ctx.createGain();
+    level.gain.value = gain;
+    buzz.connect(band).connect(level).connect(amp);
+  }
+  buzz.start(t0 + 0.06);
+  buzz.stop(t0 + 0.56);
+  rustle({ at: 0.58, length: 0.06, freq: 950, gain: 0.3, q: 1.2 });
+}
+
 const SOUNDS = {
+  tick: () => tone(1500, { length: 0.02, gain: 0.012 }),
+  voice,
   tap: () => tone(520, { length: 0.09, gain: 0.035, slide: 160 }),
   page: () => { rustle({ length: 0.22 }); rustle({ at: 0.08, length: 0.16, freq: 3600, gain: 0.045 }); },
   dial: () => rustle({ length: 0.035, freq: 4200, gain: 0.12, q: 3 }),

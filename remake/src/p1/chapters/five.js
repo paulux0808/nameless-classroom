@@ -42,7 +42,7 @@ function openWalk(g, turnPage) {
 
 const takeStar = (g, turnPage) => giveStar(g, CH5, {
   onTaken: () => { g.world.groups.globeStar.visible = false; },
-  done: { onNext: turnPage, onAgain: g.restart },
+  done: { onNext: turnPage },
 });
 
 let falling = false;

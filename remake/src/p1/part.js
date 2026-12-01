@@ -11,8 +11,12 @@ import { two, readNote, FRIENDS } from './chapters/two.js';
 import { three, readCoach } from './chapters/three.js';
 import { four } from './chapters/four.js';
 import { five } from './chapters/five.js';
+import { six } from './chapters/six.js';
+import { seven } from './chapters/seven.js';
+import { eight } from './chapters/eight.js';
+import { nine } from './chapters/nine.js';
 
-const CHAPTERS = [one, two, three, four, five];
+const CHAPTERS = [one, two, three, four, five, six, seven, eight, nine];
 const chapter = (g) => CHAPTERS[g.state.chapter - 1];
 const pointer = (name) => (g) => (chapter(g).pointers.includes(name) ? ['home'] : []);
 
@@ -28,6 +32,7 @@ function setClock(g) {
 
 /** Show the room as the current chapter has it. */
 function dress(g) {
+  g.repaint('screen', PAINTERS.screen); // a chapter that uses the computer repaints it
   chapter(g).enter(g);
   repaintDials(g); // the date stays on the box in later fragments
   g.world.groups.notes.visible = g.state.chapter === 2;
@@ -37,6 +42,19 @@ function dress(g) {
   g.world.groups.boxStar.visible = !solved(g, 1);
   g.world.groups.priestMap.visible = g.state.chapter === 5;
   g.world.groups.globeStar.visible = false; // it only shows while it is falling
+  g.world.groups.editorNote.visible = g.state.chapter === 6;
+  g.world.groups.newBook.visible = g.state.chapter >= 6 && g.state.chapter <= 7 && g.state.published;
+  g.world.groups.bookStar.visible = g.state.chapter === 6 && g.state.published && !solved(g, 6);
+  g.world.groups.airmail.visible = g.world.groups.dictionary.visible = g.state.chapter === 7;
+  g.world.groups.dictStar.visible = g.state.chapter === 7 && g.state.dictDone && !solved(g, 7);
+  g.world.groups.manual.visible = g.state.chapter === 8;
+  const kitOut = g.state.chapter >= 8 && g.state.helped;
+  g.world.groups.kit.visible = g.world.groups.kitLid.visible = kitOut;
+  g.world.groups.kitStar.visible = kitOut && g.state.chapter === 8 && !solved(g, 8);
+  for (const name of ['kit', 'kitLid', 'kitStar']) { // a landing may have left them lifted
+    const part = g.world.groups[name];
+    part.position.set(...part.userData.pivot);
+  }
   g.updateBars();
   g.placeMarkers();
   g.invalidate();
@@ -115,6 +133,40 @@ const things = {
     seen: (g) => g.state.priest,
     act: (g) => chapter(g).priestMap?.act(g),
   },
+  editorNote: {
+    title: '편집자의 쪽지',
+    from: pointer('editorNote'),
+    when: (g) => g.state.chapter === 6,
+    seen: (g) => g.state.editor,
+    act: (g) => chapter(g).editorNote?.act(g),
+  },
+  airmail: {
+    title: '통역사의 쪽지',
+    from: pointer('airmail'),
+    when: (g) => g.state.chapter === 7,
+    seen: (g) => g.state.memo,
+    act: (g) => chapter(g).airmail?.act(g, steps(g)),
+  },
+  dictionary: {
+    title: '한영사전',
+    from: pointer('dictionary'),
+    when: (g) => g.state.chapter === 7,
+    seen: (g) => g.state.picks.some((k) => k >= 0) || g.state.dictDone,
+    act: (g) => chapter(g).dictionary?.act(g, steps(g)),
+  },
+  manual: {
+    title: '기술자의 설명서',
+    from: pointer('manual'),
+    when: (g) => g.state.chapter === 8,
+    seen: (g) => g.state.manual,
+    act: (g) => chapter(g).manual?.act(g),
+  },
+  kit: {
+    title: '응급 상자',
+    from: pointer('kit'),
+    when: (g) => g.state.chapter === 8 && g.state.helped && !solved(g, 8),
+    act: (g) => chapter(g).kit?.act(g, steps(g)),
+  },
   teacher: {
     from: pointer('teacher'),
     offset: [-0.1, 0.03, 0],
@@ -156,6 +208,17 @@ const blank = () => ({
   rewound: false,
   priest: false,
   walked: 0,
+  editor: false,
+  draft: {},
+  sent: false,
+  word: null,
+  published: false,
+  memo: false,
+  picks: Array(15).fill(-1),
+  dictDone: false,
+  manual: false,
+  helped: false,
+  placed: Array(8).fill(0),
 });
 
 const digitsOk = (d) => Array.isArray(d) && d.length === 8;

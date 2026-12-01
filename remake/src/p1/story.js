@@ -498,7 +498,7 @@ export const CH5 = {
   heading: '다섯 번째 조각',
   title: '낯선 지도',
   startTip: '일기장의 새 장을 읽어 보세요.',
-  doneTip: '다음 조각은 만들고 있어요.',
+  doneTip: '일기장의 다음 장을 넘겨 보세요.',
   pages: {
     left: ['다섯 번째 조각', '', '여섯 해 만에', '다시 로마.', '이번엔 우주의', '처음을 말하는', '모임이었다.'],
     right: ['신부님이 준', '낯선 지도.', '납작하고', '네모나다.', '그런데 지구는', '그렇지 않다.'],
@@ -561,8 +561,448 @@ export const CH5 = {
   },
   done: {
     title: '다섯 번째 조각을 마쳤어요',
-    body: '다음 조각 “새로운 책의 제목”은 만들고 있어요.\n문제의 흐름이 자연스러웠는지 알려 주세요.',
+    body: '일기장의 다음 장에 여섯 번째 조각이 적혀 있어요.',
+    next: '다음 장 넘기기',
     stay: '더 둘러보기',
+  },
+};
+
+/**
+ * The manuscript behind the sixth fragment. Each page has an equation, the
+ * author's own note about it in plain words, and a figure with one handle: the
+ * figure has to say what the note says. `ok` is the range that does.
+ */
+export const BOOK_PAGES = [
+  { id: 'gravity', title: '떨어지는 사과', eq: 'F = G·M·m / r²', note: '멀어지면 당기는 힘이 뚝 떨어져. 두 배 멀면 힘은 4분의 1.', handle: '먼 사과의 화살표', min: 0, max: 1.5, start: 1, ok: [0.18, 0.32] },
+  { id: 'hubble', title: '달아나는 은하', eq: 'v = H₀ · d', note: '먼 은하일수록 빨리 달아나. 거리가 두 배면 빠르기도 두 배.', handle: '먼 은하의 화살표', min: 0, max: 3, start: 1, ok: [1.82, 2.18] },
+  { id: 'horizon', title: '검은 별의 테두리', eq: 'r = 2GM / c²', note: '블랙홀 테두리는 무게를 따라 커져. 두 배 무거우면 반지름도 두 배.', handle: '무거운 쪽의 테두리', min: 0.5, max: 3, start: 1, ok: [1.82, 2.18] },
+  { id: 'radiation', title: '새는 블랙홀', eq: 'T = ħc³ / 8πGMk', note: '블랙홀도 아주 희미하게 빛을 내. 그런데 작을수록 더 뜨거워.', handle: '작은 블랙홀의 빛', min: 0, max: 1, start: 0.2, ok: [0.68, 1] },
+  { id: 'edge', title: '처음의 모양', eq: 'Ψ = ∫ e^{−I} δg', note: '우주의 처음에는 가장자리가 없어. 남극처럼 둥글게 닫혀 있어.', handle: '맨 처음의 모양', min: 0, max: 1, start: 0, ok: [0.38, 0.62] },
+  { id: 'energy', title: '무게와 에너지', eq: 'E = mc²', note: '무게가 곧 에너지야. 사과 한 알에도 엄청난 힘이 숨어 있어.', handle: '튀어나오는 힘', min: 0, max: 1, start: 0.15, ok: [0.7, 1] },
+];
+/** The one equation everybody has seen. */
+export const KEPT = 'energy';
+
+export const CH6 = {
+  n: 6,
+  heading: '여섯 번째 조각',
+  title: '새로운 책의 제목',
+  startTip: '일기장의 새 장을 읽어 보세요.',
+  doneTip: '일기장의 다음 장을 넘겨 보세요.',
+  pages: {
+    left: ['여섯 번째 조각', '', '누구나 읽는', '우주 책을', '쓰고 싶다.', '', '갈릴레이가', '본 하늘을.'],
+    right: ['수식 하나에', '독자가 절반.', '', '그림에게', '맡겨 볼까?'],
+  },
+  diaryTitle: '여섯 번째 조각 · 새로운 책의 제목',
+  diary: [
+    '1988년 4월 1일',
+    '책이 나왔다. 하필 만우절이다.',
+    '몇 해 전부터 물리학을 모르는 사람도 읽는 우주 책을 쓰고 싶었다. 갈릴레이도, 뉴턴도, 아인슈타인도 올려다본 그 하늘이니까.',
+    '편집자는 몇 번이고 원고를 돌려보냈다. 어렵다는 것이다. 누가 그러는데, 수식 하나를 넣을 때마다 읽을 사람이 절반으로 준다고 한다.',
+    '그래서 수식이 하던 말을 그림에게 맡기기로 했다. 딱 하나, 누구나 얼굴을 알 만큼 유명한 식만 빼고.',
+    '추신. 이제는 목소리 대신 컴퓨터가 말해 준다. 원고도 그 컴퓨터에 담겨 있다.',
+  ],
+  editor: {
+    title: '편집자의 쪽지',
+    sign: '편집자',
+    lines: [
+      '선생님, 이번 원고도 잘 읽었어요.',
+      '수식 하나마다 읽는 사람이 절반이라는 말, 아시죠?',
+      '쪽마다 여백에 적으신 말을 그대로 그림으로 보여 주세요.',
+      '꼭 남겨야 한다면 딱 하나, 책을 안 읽는 사람도 아는 식으로요.',
+      '추신. 제목의 ‘Short’는 역시 마음에 걸려요. 회의 전에 간추려 알려 주는 걸 ‘브리핑’이라 하잖아요?',
+    ],
+  },
+  screen: ['> 원고.txt', '  시간의 역사'],
+  computer: {
+    action: '원고 고치기',
+    look: '컴퓨터가 켜졌어요. 원고가 열려 있어요.',
+    pick: '별 줍기',
+    done: '원고를 보낸 컴퓨터. 곁에 새 책이 놓여 있어요.',
+    busy: '책이 만들어지고 있어요.',
+  },
+  board: { look: '분필 낙서. “수식 하나마다, 독자는 절반!”', done: '분필 글씨. “A Brief History of Time”' },
+  book: {
+    label: '원고',
+    title: '원고 고치기',
+    page: (i, name) => `${i}쪽 · ${name}`,
+    readers: (n) => `읽을 사람 ${n.toLocaleString('ko-KR')}명`,
+    note: '여백 메모',
+    draw: '그림으로 바꾸기',
+    keep: '수식 남기기',
+    undo: '수식 되살리기',
+    unkeep: '남기기 취소',
+    drawn: '메모랑 같은 말을 해요. 읽는 사람이 두 배!',
+    wrong: '편집자: “음, 그림이 메모랑 다른 말을 하는데요?”',
+    kept: '이 식은 수식 그대로 남겨요.',
+    send: '편집자에게 보내기',
+    left: (n) => `정하지 않은 쪽이 ${n}개 있어요.`,
+    none: '편집자: “다 바꾸셨네요! 하나쯤은 남기고 싶다 하셨잖아요. 누구나 아는 걸로요.”',
+    other: '편집자: “그 식은 아는 사람이 많지 않아요. 남길 거면 누구나 아는 식으로요.”',
+    cover: {
+      title: '이제 제목만 남았어요',
+      sub: 'From the Big Bang to Black Holes',
+      frame: ['A', 'History of Time'],
+      words: ['Short', 'Brief', 'Quick', 'Small'],
+      pick: '빈칸에 넣을 낱말을 골라요.',
+      publish: '책 펴내기',
+      wrong: {
+        Short: '편집자: “‘짧은’ 역사라… 어쩐지 키 작은 책 같아요.”',
+        Quick: '편집자: “후딱 끝내는 역사는 곤란해요.”',
+        Small: '편집자: “너무 겸손한 거 아니에요?”',
+      },
+      unread: '편집자: “제 쪽지의 추신을 읽어 보셨어요?”',
+    },
+  },
+  hints: [
+    '교탁의 컴퓨터에 원고가 있네. 여백 메모를 읽고, 손잡이를 끌어 그림이 같은 말을 하게 해 보게.',
+    '메모의 숫자를 그대로 따르게. 두 배 먼 곳의 힘은 4분의 1, 두 배 먼 은하의 빠르기는 두 배일세.',
+    '남길 식은 벽의 액자에도 적힌 E = mc² 하나일세. 제목의 ‘Short’는 ‘브리핑’의 Brief로 바꾸게.',
+  ],
+  reward: {
+    title: '여섯 번째 조각을 찾았어요',
+    body: [
+      '원고를 보내자, 교탁 위에 갓 찍어 낸 책 한 권이 놓였습니다.',
+      '“수식 하나에 독자가 절반이라면,\n그림 한 장에는 몇 배가 될까.”',
+      '책갈피의 황동 별에 글자 하나가 새겨져 있어요.',
+    ],
+    letter: 'K',
+    ok: '별 간직하기',
+  },
+  done: {
+    title: '여섯 번째 조각을 마쳤어요',
+    body: '일기장의 다음 장에 일곱 번째 조각이 적혀 있어요.',
+    next: '다음 장 넘기기',
+    stay: '더 둘러보기',
+  },
+};
+
+
+/**
+ * The seventh fragment's dictionary: a Korean–English pocket dictionary with an
+ * index tab for each initial. Meanings are listed in the order a real one would
+ * give them; the first is the one the diary says to take.
+ */
+export const DICT = {
+  ㄱ: [
+    ['가격', ['price', 'cost']],
+    ['가차없는', ['relentless', 'merciless', 'ruthless']],
+    ['감사', ['thanks', 'gratitude']],
+    ['개인', ['individual', 'person', 'private']],
+    ['개인적인', ['personal', 'private']],
+    ['거리', ['street', 'distance']],
+    ['고요한', ['quiet', 'calm', 'still']],
+    ['급진적인', ['radical', 'drastic', 'extreme']],
+    ['기쁨', ['joy', 'delight']],
+  ],
+  ㄴ: [
+    ['나무', ['tree', 'wood']],
+    ['낙관적인', ['optimistic', 'hopeful', 'upbeat']],
+    ['날씨', ['weather']],
+    ['낯선', ['strange', 'unfamiliar']],
+    ['노래', ['song', 'singing']],
+  ],
+  ㄷ: [
+    ['다정한', ['affectionate', 'warm']],
+    ['동요하지 않는', ['unmoved', 'steady', 'unshaken']],
+    ['두려움', ['fear', 'dread', 'awe']],
+    ['둥근', ['round', 'circular']],
+  ],
+  ㄹ: [
+    ['라디오', ['radio']],
+    ['레몬', ['lemon']],
+    ['로켓', ['rocket']],
+  ],
+  ㅁ: [
+    ['마을', ['village', 'town']],
+    ['맑은', ['clear', 'bright']],
+    ['먼지', ['dust']],
+    ['모험', ['adventure']],
+    ['미소', ['smile']],
+  ],
+  ㅂ: [
+    ['바다', ['sea', 'ocean']],
+    ['별', ['star']],
+    ['보물', ['treasure']],
+    ['부드러운', ['soft', 'gentle']],
+  ],
+  ㅅ: [
+    ['사과', ['apple', 'apology']],
+    ['산술', ['arithmetic', 'calculation', 'reckoning']],
+    ['수심 어린', ['pensive', 'worried', 'sorrowful']],
+    ['시간', ['time', 'hour']],
+  ],
+  ㅇ: [
+    ['아침', ['morning', 'breakfast']],
+    ['열광적인', ['enthusiastic', 'frenzied', 'fervent']],
+    ['우주', ['universe', 'space']],
+    ['웃음', ['laughter', 'laugh', 'smile']],
+    ['의자', ['chair', 'seat']],
+  ],
+  ㅈ: [
+    ['자애로운', ['benevolent', 'merciful', 'kindly']],
+    ['절충적인', ['eclectic', 'compromising', 'mixed']],
+    ['정직한', ['honest', 'upright']],
+    ['질서 있는', ['orderly', 'regular', 'systematic']],
+  ],
+  ㅊ: [
+    ['차', ['tea', 'car']],
+    ['창문', ['window']],
+    ['책', ['book']],
+    ['친절한', ['kind', 'friendly', 'helpful']],
+  ],
+  ㅋ: [
+    ['카메라', ['camera']],
+    ['커튼', ['curtain']],
+    ['콩', ['bean', 'pea']],
+  ],
+  ㅌ: [
+    ['탑', ['tower', 'pagoda']],
+    ['태양', ['sun']],
+    ['토끼', ['rabbit', 'hare']],
+  ],
+  ㅍ: [
+    ['파도', ['wave', 'surf']],
+    ['편지', ['letter']],
+    ['풍선', ['balloon']],
+  ],
+  ㅎ: [
+    ['하늘', ['sky', 'heaven']],
+    ['한국', ['Korea']],
+    ['협력하는', ['cooperative', 'collaborative', 'joint']],
+    ['호수', ['lake']],
+    ['희망', ['hope', 'wish']],
+  ],
+};
+export const TABS = Object.keys(DICT);
+
+/** The words the interpreter underlined, in the order they appear on the note. */
+export const WORDS = ['급진적인', '열광적인', '수심 어린', '동요하지 않는', '자애로운', '웃음', '개인', '협력하는', '낙관적인', '두려움', '친절한', '질서 있는', '가차없는', '절충적인', '산술'];
+
+/** The note itself: strings are plain text, numbers point into WORDS. */
+export const MEMO = [
+  ['박사님, 처음 오시는 나라가 궁금하시다기에 몇 자 적습니다.'],
+  ['이곳에는 ', 0, ' 사람들이 많습니다. 동시에 아주 뜨겁고 ', 1, ' 나라이기도 하지요. 걱정이 많아 가끔은 ', 2, ' 목소리를 내지만, 막상 일이 닥치면 ', 3, ' 모습을 보여 줍니다.'],
+  [4, ' 미소를 띠고 ', 5, '이 많기도 합니다. ', 6, '의 일에도 힘쓰지만 서로 ', 7, ' 모습도 보여 줍니다.'],
+  [8, ' 사람들이라 별로 ', 9, '이 없어 보입니다. ', 10, ', ', 11, ' 사람들입니다. 옳지 않은 일에는 ', 12, ' 모습을 보이지만, 대부분의 일에는 ', 13, ' 모습을 보이기도 합니다.'],
+  ['아, ', 14, '도 아주 잘해요!'],
+];
+
+/** The letter a meaning gives: its first. */
+export const initial = (meaning) => meaning[0].toUpperCase();
+export const meaningsOf = (word) => {
+  for (const tab of TABS) for (const [head, means] of DICT[tab]) if (head === word) return means;
+  return null;
+};
+export const COUNTRY = 'REPUBLICOFKOREA';
+
+export const CH7 = {
+  n: 7,
+  heading: '일곱 번째 조각',
+  title: '더 넓은 세계로',
+  startTip: '일기장의 새 장을 읽어 보세요.',
+  doneTip: '일기장의 다음 장을 넘겨 보세요.',
+  pages: {
+    left: ['일곱 번째 조각', '', '처음 가는', '나라로', '떠난다.', '', '온통 한글!', '', '한영사전이', '있어 다행.'],
+    right: ['밑줄 친 말을', '찾아보자.', '', '뜻이 여러 개면', '제일 처음 것.'],
+  },
+  diaryTitle: '일곱 번째 조각 · 더 넓은 세계로',
+  diary: [
+    '1990년 9월 7일',
+    '내일 아침, 처음 가 보는 나라로 떠난다. 3박 4일 동안 환영 만찬에도 가고, ‘우주의 기원’을 주제로 강연도 한다.',
+    '어떤 나라인지 궁금해서 통역을 맡아 줄 분께 물었더니 쪽지를 보내왔다. 그런데 이게 웬일인가. 온통 한글이다. 나는 한글을 읽을 줄 모른다!',
+    '다행히 책상 위에 한영사전이 놓여 있다. 밑줄 친 말만이라도 찾아보자. 뜻이 여러 개일 때는 제일 처음 나오는 뜻이 맞겠지 뭐.',
+    '추신. 쪽지 끝에 ‘작은 장난을 숨겨 놓았다’고 적혀 있다. 무슨 장난일까.',
+  ],
+  memo: {
+    title: '통역사의 쪽지',
+    sign: '통역 담당',
+    post: '추신. 박사님이 수수께끼를 좋아하신다기에 밑줄 친 말들에 작은 장난을 숨겨 놓았습니다. 심심하실 때 풀어 보세요.',
+    open: '사전 펴기',
+  },
+  board: { look: '분필 글씨. “9월 10일 · 우주의 기원”, 그리고 물음표.', done: '분필 글씨. “REPUBLIC OF KOREA”' },
+  dict: {
+    label: '한영사전',
+    title: '한영사전',
+    unread: '찾아볼 말이 아직 없어요. 앞자리에 놓인 통역사의 쪽지를 먼저 보세요.',
+    tabs: '초성 찾아보기',
+    hint: '찾을 말을 누르면 지울 수 있어요. 낱말의 뜻을 눌러 고르세요.',
+    notUnderlined: (word) => `‘${word}’은(는) 쪽지에서 밑줄 친 말이 아니에요.`,
+    found: (word, meaning) => `${word} → ${meaning}`,
+    muddled: '글자는 다 모였는데 말이 되지 않아요. 일기에는 뭐라고 적혀 있었죠?',
+    assist: '나머지는 사전을 훑어 찾기',
+    solved: '통역사가 숨겨 놓은 장난은 이 나라의 이름이었어요.',
+    close: '사전 덮기',
+    empty: '비어 있어요',
+  },
+  hints: [
+    '앞자리에 통역사의 쪽지가 있고, 맞은편 책상에 한영사전이 놓여 있네. 쪽지의 밑줄 친 말을 사전에서 하나씩 찾아보게.',
+    '일기에 적어 두었지. 뜻이 여러 개면 제일 처음 나오는 것을 고르게. 그렇게 모이는 글자들의 모양을 눈여겨보게.',
+    '처음 여덟 글자는 REPUBLIC일세. 쪽지가 이야기하던 그 나라의 이름이지. 나머지도 같은 방식으로 이어진다네.',
+  ],
+  reward: {
+    title: '일곱 번째 조각을 찾았어요',
+    body: [
+      '사전을 덮자 책장 사이에서 황동 별이 올라왔습니다.',
+      '“이름을 알고 나니,\n처음 가는 길이 덜 낯설었다.”',
+      '별에 글자 하나가 새겨져 있어요.',
+    ],
+    letter: 'G',
+    ok: '별 간직하기',
+  },
+  done: {
+    title: '일곱 번째 조각을 마쳤어요',
+    body: '일기장의 다음 장에 여덟 번째 조각이 적혀 있어요.',
+    next: '다음 장 넘기기',
+    stay: '더 둘러보기',
+  },
+};
+
+// ----------------------------------------------------------- eighth ----
+/** What has to be said, and the keys the machine lights one after another. */
+export const SPEAK = 'HELP';
+export const KEYS = [['A', 'B', 'C', 'D', 'E', 'F'], ['G', 'H', 'I', 'J', 'K', 'L'], ['M', 'N', 'O', 'P', 'Q', 'R'], ['S', 'T', 'U', 'V', 'W', 'X'], ['Y', 'Z', '␣', '⌫']];
+
+/** Words the machine offers once a letter is typed: [word, how often it is used]. */
+export const LEXICON = [
+  ['HELP', 5], ['HOLE', 6], ['HOME', 4], ['HELLO', 3], ['HAPPY', 2], ['HEART', 2], ['HOT', 2], ['HERE', 3], ['HOW', 3],
+  ['BLACK', 4], ['BANG', 3], ['BEGIN', 2], ['BOOK', 3], ['BREATH', 2], ['TIME', 6], ['THE', 8], ['THANK', 5], ['THANKS', 4], ['THIS', 3],
+  ['THAT', 3], ['TO', 5], ['TODAY', 2], ['WATER', 5], ['WHY', 3], ['WHAT', 3], ['WE', 3], ['WAIT', 3], ['WITH', 3], ['YES', 5], ['YOU', 4],
+  ['NO', 5], ['NOW', 3], ['NURSE', 4], ['PLEASE', 5], ['PAIN', 3], ['AIR', 5], ['AND', 6], ['ALL', 3], ['ASK', 2], ['COLD', 2], ['COME', 3],
+  ['DOCTOR', 5], ['DO', 3], ['EARTH', 2], ['FAST', 2], ['FOR', 4], ['GOOD', 3], ['GO', 3], ['IT', 4], ['IS', 6], ['KEEP', 2], ['LIGHT', 3],
+  ['MORE', 3], ['ME', 4], ['MY', 4], ['OK', 2], ['ON', 3], ['STAY', 2], ['STOP', 3], ['SO', 2], ['SLOW', 2], ['UP', 2], ['UNIVERSE', 3],
+];
+
+export const CH8 = {
+  n: 8,
+  heading: '여덟 번째 조각',
+  title: '미소로 그리는 대화',
+  startTip: '일기장의 새 장을 읽어 보세요.',
+  doneTip: '일기장의 마지막 장을 넘겨 보세요.',
+  pages: {
+    left: ['여덟 번째 조각', '', '날짜는', '적지 못했다.', '', '숨 하나,', '움직임 하나,', '말 하나.'],
+    right: ['2초에 한 번.', '', '도와 달라는', '한마디가', '얼마나 걸릴까.'],
+  },
+  diaryTitle: '여덟 번째 조각 · 미소로 그리는 대화',
+  diary: [
+    '(날짜는 적지 못했다.)',
+    '제네바의 연구소에 갔다가 폐렴에 걸렸다. 숨을 쉬기 어려워 기계의 도움을 받아야 했고, 목에 관을 꽂는 수술을 받았다. 이제 나는 소리를 낼 수 없다.',
+    '글자판이 하나 생겼다. 곁의 사람이 글자를 하나씩 짚어 가다가 내가 눈썹을 올리면 그 글자다. 한마디 하는 데 한참 걸린다.',
+    '곧 새로운 기계가 온다고 한다. 화면에서 글자판이 저절로 훑고 지나가고, 내가 몸의 한 군데로 신호를 보내 글자를 고르는 방식이다. 기술자가 설명서를 놓고 갔다.',
+    '숨이 짧아서 오래 걸리는 말은 하지 못한다. 한 번 움직이는 데 2초. 같은 일이 또 생기면, 나는 “도와줘요” 한마디를 하는 데 얼마나 걸릴까.',
+  ],
+  manual: {
+    title: '기술자의 설명서',
+    sign: '기술 담당',
+    lines: [
+      '1. 글자판은 줄을 위에서부터 차례로 비춥니다.',
+      '2. 쓸 글자가 있는 줄이 비춰질 때 신호를 보내면, 그 줄의 글자를 하나씩 비춥니다.',
+      '3. 쓸 글자가 비춰질 때 한 번 더 신호를 보내면 화면에 글자가 쓰입니다.',
+      '4. 신호를 보낸 뒤에는 근육이 쉬도록 잠시 신호를 받지 않습니다.',
+      '5. 글자를 하나라도 쓰면 맨 윗줄에 이어질 낱말들이 나타납니다. 낱말도 같은 방법으로 고릅니다.',
+    ],
+  },
+  board: { look: '분필 그림. 글자판 카드 한 장, 그 위로 치켜 올린 눈썹.', done: '분필 글씨. “HELP”' },
+  computer: {
+    look: '컴퓨터 화면에 “말하는 기계”라고 떠 있어요.',
+    action: '말하는 기계 켜기',
+    done: '컴퓨터 화면에 “HELP”가 남아 있어요.',
+    manual: '먼저 앞자리의 설명서를 읽어 보면 좋겠어요.',
+  },
+  scan: {
+    label: '말하는 기계',
+    title: '말하는 기계',
+    goal: '해야 할 말: “도와줘요” (영어로)',
+    start: '쓸 수 있는 신호는 아래 버튼 하나뿐이에요. 원하는 줄이 비춰질 때, 그다음 원하는 글자가 비춰질 때 눌러요.',
+    press: '미소 짓기',
+    rest: '쉬는 중',
+    breath: '숨',
+    breathOut: '숨이 차서 말을 잇지 못했어요. 숨을 고르고 다시 해 봐요.',
+    solved: (seconds) => `“HELP” — 첫 글자를 쓰고 ${seconds}초 만에 말했어요.`,
+    slow: '글자를 하나씩 끝까지 고르면 이 글자판으로도 스무 초가 넘게 걸려요.',
+    close: '닫기',
+  },
+  heard: '“…듣고 있었네.” 어디선가 선생님의 목소리가 들리더니, 교탁에 응급 상자가 놓였어요.',
+  kit: { look: '하얀 응급 상자. 뚜껑에 빨간 십자가 있어요.', open: '응급 상자를 열어 보기' },
+  hints: [
+    '앞자리에 기술자의 설명서가 놓여 있네. 기계가 글자를 어떻게 고르게 하는지 먼저 읽어 보게. 그다음 교탁의 컴퓨터를 켜 보고.',
+    '글자를 하나만 써도 맨 윗줄에 이어질 낱말이 나타난다네. 낱말도 글자처럼, 줄이 비춰질 때 한 번, 낱말이 비춰질 때 한 번 누르면 되지.',
+    '“도와줘요”는 영어로 HELP일세. 글자를 네 번 고르면 숨이 모자라니, H만 쓰고 맨 윗줄에서 HELP를 고르게.',
+  ],
+  reward: {
+    title: '여덟 번째 조각을 찾았어요',
+    body: [
+      '응급 상자의 뚜껑을 열자 황동 별이 놓여 있었습니다.',
+      '“한마디가 닿기까지 오래 걸려도,\n말은 닿는다.”',
+      '별에 글자 하나가 새겨져 있어요.',
+    ],
+    letter: 'I',
+    ok: '별 간직하기',
+  },
+  done: {
+    title: '여덟 번째 조각을 마쳤어요',
+    body: '여덟 개의 별이 모두 모였어요.\n일기장의 마지막 장을 넘겨 보세요.',
+    next: '마지막 장 넘기기',
+    stay: '더 둘러보기',
+  },
+};
+
+// -------------------------------------------------------- the last page ----
+/** Every star's letter and the fragment it came from. */
+export const STARS = [CH1, CH2, CH3, CH4, CH5, CH6, CH7, CH8].map((c) => ({ n: c.n, letter: c.reward.letter, title: c.title }));
+
+/** The last page's eight lines, top to bottom; the matching stars' letters read down to the name. */
+export const LAST = [
+  { n: 2, line: '“아인슈타인”이라 불리던 소년 시절' },
+  { n: 4, line: '시간을 거꾸로 돌려 한 점으로 모은 우주' },
+  { n: 3, line: '강 위에서 구령을 외치던 타수' },
+  { n: 1, line: '갈릴레이가 떠난 지 삼백 년이 되던 날의 탄생' },
+  { n: 6, line: '수식은 하나만 남기고 그림으로 푼 책' },
+  { n: 8, line: '눈썹으로, 뺨으로, 한 글자씩 하던 말' },
+  { n: 5, line: '끝이 없어서 경계도 없는 지도' },
+  { n: 7, line: '한글 쪽지와 한영사전, 처음 가 본 나라' },
+];
+export const NAME = 'SHAWKING';
+
+export const CH9 = {
+  n: 9,
+  heading: '마지막 장',
+  title: '이름 부르기',
+  startTip: '일기장의 마지막 장을 읽어 보세요.',
+  doneTip: '이름을 불러 주었어요. 기록을 볼 수 있어요.',
+  pages: {
+    left: ['마지막 장', '', '여덟 줄에', '여덟 조각.', '', '글자를', '줄 순서대로.'],
+    right: ['이름을', '불러 주세요.'],
+  },
+  diaryTitle: '마지막 장 · 이름 부르기',
+  diary: [
+    '여덟 조각을 모두 모은 분께.',
+    '내 이야기를 여덟 줄로 적어 두었습니다. 줄마다 알맞은 조각이 하나씩 들어갑니다.',
+    '조각에 새겨진 글자를 줄 순서대로 읽어 주세요. 그것이 내 이름입니다.',
+    '그 이름을 불러 주는 분께, 약속대로 장학금을 맡기겠습니다.',
+  ],
+  open: '조각 놓기',
+  name: {
+    label: '마지막 장',
+    title: '마지막 장',
+    hint: '조각을 고르고, 알맞은 줄을 눌러 놓아요. 놓은 조각을 다시 누르면 돌아와요.',
+    wrong: '아직 이름이 되지 않아요. 붉게 표시된 줄의 조각을 다시 살펴봐요.',
+    solved: '조각의 글자를 줄 순서대로 읽으면, 이름이 돼요.',
+    call: '이름 부르기',
+    close: '닫기',
+    empty: '비어 있어요',
+  },
+  board: { look: '분필 글씨. “마지막 수업” — 별 여덟 개가 줄지어 있어요.', done: '분필 글씨. “S. HAWKING”' },
+  hints: [
+    '마지막 장에는 내 이야기가 여덟 줄로 적혀 있다네. 줄마다 알맞은 조각을 하나씩 놓아 보게.',
+    '각 줄은 자네가 지나온 조각 하나를 가리킨다네. 조각의 제목과 줄의 내용을 견주어 보게.',
+    '조각마다 새겨진 글자를 위에서부터 아래로 읽으면 이름이 되지.',
+  ],
+  done: {
+    title: '이름을 불러 주었어요',
+    body: '“S. HAWKING” — 이 교실은 스티븐 호킹의 것이었어요.\n약속대로 장학금은 이름을 불러 준 당신에게 맡겨요.\n\n교탁 서랍을 열어 보니 봉투가 한 통 들어 있어요. 겉에는 “1939”라고만 적혀 있어요.',
+    record: '그동안의 기록 보기',
+    stay: '교실 더 둘러보기',
     again: '처음부터 다시',
   },
 };

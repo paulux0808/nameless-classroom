@@ -1041,6 +1041,439 @@ export function globeBoard(ctx, w, h, { done = false } = {}) {
   });
 }
 
+/** Sixth fragment's margin: readers halving, row by row. */
+export function halveDoodle(ctx) {
+  const r = seeded(96);
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = '#2b3556';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  [8, 4, 2, 1].forEach((count, row) => {
+    const y = 372 + row * 36;
+    for (let i = 0; i < count; i++) {
+      const x = 196 + (i - (count - 1) / 2) * 30;
+      wobbly(ctx, ring(x, y, 7, 7), 1, r);
+      wobbly(ctx, [[x, y + 7], [x, y + 18]], 1, r);
+    }
+  });
+  ctx.fillStyle = '#b33a30';
+  ctx.font = `700 26px ${BATANG}`;
+  ctx.textAlign = 'center';
+  for (let row = 0; row < 3; row++) ctx.fillText('½', 336, 408 + row * 36);
+  ctx.restore();
+}
+
+/** Sixth lesson's board: the warning every writer hears. */
+export function bookBoard(ctx, w, h, { done = false } = {}) {
+  chalkboard(ctx, w, h, 48, (c, r) => {
+    c.textAlign = 'left';
+    c.font = `700 56px ${BATANG}`;
+    c.fillText('책 쓰기', 90, 96);
+    wobbly(c, [[90, 116], [290, 112]], 3, r);
+    c.font = `400 40px ${BATANG}`;
+    ['수식 하나마다', '독자는 절반!', '', '그럼 그림은?'].forEach((line, i) => c.fillText(line, 90, 206 + i * 58));
+    c.lineWidth = 5;
+    [8, 4, 2, 1].forEach((count, row) => {
+      const y = 112 + row * 124;
+      for (let i = 0; i < count; i++) {
+        const x = 1020 + (i - (count - 1) / 2) * 78;
+        wobbly(c, ring(x, y, 17, 17), 2, r);
+        wobbly(c, [[x, y + 17], [x, y + 54]], 2, r);
+        wobbly(c, [[x - 18, y + 32], [x + 18, y + 32]], 2, r);
+        wobbly(c, [[x - 15, y + 78], [x, y + 54], [x + 15, y + 78]], 2, r);
+      }
+      if (row < 3) {
+        c.fillStyle = '#f2d878';
+        c.font = `700 40px ${BATANG}`;
+        c.fillText('×½', 1370, y + 96);
+        c.fillStyle = '#f1efe4';
+      }
+    });
+    if (done) {
+      c.fillStyle = c.strokeStyle = '#f2d878';
+      c.font = `700 56px ${BATANG}`;
+      c.fillText('A Brief History of Time', 90, 540);
+      wobbly(c, [[90, 566], [700, 558]], 3, r);
+    }
+  });
+}
+
+/** The desk computer, once it has something to show. */
+export function manuscriptScreen(ctx, w, h, lines) {
+  ctx.fillStyle = '#17211f';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(150,255,170,0.9)';
+  ctx.font = `400 28px ${DODUM}`;
+  ctx.textAlign = 'left';
+  lines.forEach((line, i) => ctx.fillText(line, 22, 58 + i * 44));
+  ctx.fillRect(22, 58 + lines.length * 44 - 22, 16, 26);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  for (let y = 0; y < h; y += 5) ctx.fillRect(0, y, w, 2);
+}
+
+/** The editor's sheet on the front desk: typed lines and a red pencil's opinion. */
+export function editorSheet(ctx, w, h) {
+  const r = seeded(97);
+  ctx.fillStyle = '#f4f1e8';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#35384a';
+  ctx.font = `700 34px ${BATANG}`;
+  ctx.textAlign = 'left';
+  ctx.fillText('원고 검토', 34, 62);
+  ctx.font = `700 30px ${BATANG}`;
+  ctx.fillText('A Short History of Time', 34, 118);
+  ctx.strokeStyle = 'rgba(70,74,92,0.55)';
+  ctx.lineWidth = 6;
+  for (let i = 0; i < 9; i++) {
+    const y = 170 + i * 30;
+    wobbly(ctx, [[34, y], [34 + (w - 90) * (i % 3 === 2 ? 0.55 : 0.98), y]], 1.5, r);
+  }
+  ctx.strokeStyle = ctx.fillStyle = '#c1362b';
+  ctx.lineWidth = 4;
+  wobbly(ctx, ring(112, 108, 52, 28), 2.5, r);
+  wobbly(ctx, [[150, 130], [196, 152]], 2, r);
+  ctx.font = `700 38px ${BATANG}`;
+  ctx.fillText('?', 204, 168);
+  ctx.fillText('½', w - 60, 250);
+  ctx.fillText('½', w - 60, 340);
+  wobbly(ctx, [[46, h - 40], [90, h - 56], [132, h - 38], [178, h - 52]], 3, r);
+}
+
+/** The cover of the new book, lying on the teacher's desk. */
+export function bookCover(ctx, w, h) {
+  const r = seeded(98);
+  const g = ctx.createRadialGradient(w * 0.6, h * 0.62, 10, w * 0.5, h * 0.55, h * 0.62);
+  g.addColorStop(0, '#3b4f86');
+  g.addColorStop(1, '#101736');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  speckle(ctx, w, h, 260, ['rgba(255,255,255,0.8)', 'rgba(255,240,200,0.55)'], 2.4, r);
+  ctx.strokeStyle = 'rgba(224,183,95,0.8)';
+  ctx.lineWidth = 3;
+  wobbly(ctx, ring(w * 0.5, h * 0.72, w * 0.36, h * 0.07), 1, r);
+  ctx.fillStyle = '#f4d27a';
+  ctx.textAlign = 'center';
+  ctx.font = `700 40px ${BATANG}`;
+  ['A Brief', 'History of', 'Time'].forEach((line, i) => ctx.fillText(line, w / 2, 74 + i * 52));
+  ctx.fillStyle = 'rgba(244,242,233,0.7)';
+  ctx.font = `400 19px ${BATANG}`;
+  ctx.fillText('빅뱅에서 블랙홀까지', w / 2, h - 34);
+}
+
+/** A paper plane in chalk or ink, nose to the right, centred on (x, y). */
+function paperPlane(c, x, y, size, angle = -0.25) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  c.scale(size, size);
+  c.lineWidth /= size;
+  c.beginPath();
+  c.moveTo(1, -0.1);
+  c.lineTo(-0.7, -0.5);
+  c.lineTo(-0.35, 0);
+  c.lineTo(-0.5, 0.45);
+  c.closePath();
+  c.moveTo(1, -0.1);
+  c.lineTo(-0.35, 0);
+  c.stroke();
+  c.restore();
+}
+
+/** Seventh fragment's margin: an island, a dotted flight, a place with no name yet. */
+export function flightDoodle(ctx) {
+  const r = seeded(99);
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = '#2b3556';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  wobbly(ctx, ring(112, 468, 30, 18), 3, r);
+  wobbly(ctx, ring(126, 450, 13, 11), 2, r);
+  ctx.setLineDash([7, 9]);
+  ctx.beginPath();
+  ctx.moveTo(148, 452);
+  ctx.quadraticCurveTo(236, 360, 330, 432);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  paperPlane(ctx, 236, 396, 17, -0.05);
+  ctx.font = `700 54px ${BATANG}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('?', 346, 470);
+  ctx.restore();
+}
+
+/** Seventh lesson's board: tomorrow's flight, and a country that has no name yet. */
+export function koreaBoard(ctx, w, h, { done = false } = {}) {
+  chalkboard(ctx, w, h, 49, (c, r) => {
+    c.textAlign = 'left';
+    c.font = `700 56px ${BATANG}`;
+    c.fillText('강연 준비', 90, 96);
+    wobbly(c, [[90, 116], [330, 112]], 3, r);
+    c.font = `400 40px ${BATANG}`;
+    ['9월 10일', '우주의 기원', '블랙홀과 아기 우주', '', '3박 4일, 처음 가는 곳'].forEach((line, i) => c.fillText(line, 90, 206 + i * 58));
+    c.lineWidth = 5;
+    wobbly(c, ring(930, 430, 74, 44), 3, r);
+    wobbly(c, ring(950, 392, 34, 30), 2, r);
+    c.setLineDash([16, 18]);
+    c.beginPath();
+    c.moveTo(1010, 392);
+    c.quadraticCurveTo(1190, 180, 1330, 330);
+    c.stroke();
+    c.setLineDash([]);
+    paperPlane(c, 1160, 262, 44, -0.1);
+    if (done) {
+      c.fillStyle = c.strokeStyle = '#f2d878';
+      c.textAlign = 'center';
+      c.font = `700 62px ${BATANG}`;
+      c.fillText('REPUBLIC', 1330, 408);
+      c.fillText('OF KOREA', 1330, 482);
+      wobbly(c, [[1130, 506], [1530, 498]], 3, r);
+    } else {
+      c.font = `700 150px ${BATANG}`;
+      c.textAlign = 'center';
+      c.fillText('?', 1340, 440);
+    }
+  });
+}
+
+/** The interpreter's envelope: air-mail stripes, a blank stamp, a name crossed out. */
+export function airmailEnvelope(ctx, w, h) {
+  const r = seeded(100);
+  ctx.fillStyle = '#f2ecdc';
+  ctx.fillRect(0, 0, w, h);
+  speckle(ctx, w, h, 160, ['rgba(120,95,55,0.1)'], 2, r);
+  const stripe = 16;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  ctx.rect(14, 14, w - 28, h - 28);
+  ctx.clip('evenodd');
+  for (let x = -h; x < w + h; x += stripe * 2) {
+    ctx.fillStyle = ((x / (stripe * 2)) & 1) ? '#2d5db0' : '#d1473b';
+    ctx.beginPath();
+    ctx.moveTo(x, h);
+    ctx.lineTo(x + stripe, h);
+    ctx.lineTo(x + stripe + h, 0);
+    ctx.lineTo(x + h, 0);
+    ctx.fill();
+  }
+  ctx.restore();
+  // a blank stamp with a sun over hills
+  ctx.fillStyle = '#e9d9a8';
+  ctx.fillRect(w - 98, 30, 62, 74);
+  ctx.strokeStyle = '#b9893b';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(w - 98, 30, 62, 74);
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#c1473a';
+  ctx.beginPath();
+  ctx.arc(w - 67, 58, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#6f8f62';
+  ctx.beginPath();
+  ctx.moveTo(w - 98, 104);
+  ctx.quadraticCurveTo(w - 76, 64, w - 56, 104);
+  ctx.fill();
+  // address: lines, and a name that was not meant to be read yet
+  ctx.fillStyle = '#26304f';
+  ctx.fillRect(66, 84, 126, 18);
+  ctx.strokeStyle = 'rgba(38,48,79,0.6)';
+  ctx.lineWidth = 3;
+  for (const [y, to] of [[126, 218], [150, 190], [174, 230]]) wobbly(ctx, [[66, y], [to, y]], 1.5, r);
+  ctx.fillStyle = '#26304f';
+  ctx.font = `700 22px ${BATANG}`;
+  ctx.textAlign = 'left';
+  ctx.fillText('통역 담당 드림', 66, 70);
+  ctx.strokeStyle = 'rgba(80,60,40,0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(w - 150, 88, 28, 0, Math.PI * 2);
+  ctx.stroke();
+  wobbly(ctx, [[w - 176, 80], [w - 124, 80]], 1, r);
+  wobbly(ctx, [[w - 176, 94], [w - 124, 94]], 1, r);
+}
+
+/** A thick pocket dictionary, cloth-bound, title blocked in gold. */
+export function dictCover(ctx, w, h) {
+  const r = seeded(101);
+  ctx.fillStyle = '#6b2430';
+  ctx.fillRect(0, 0, w, h);
+  speckle(ctx, w, h, 700, ['rgba(255,220,200,0.07)', 'rgba(20,0,10,0.16)'], 2, r);
+  ctx.strokeStyle = '#d9b565';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(14, 14, w - 28, h - 28);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(22, 22, w - 44, h - 44);
+  ctx.fillStyle = '#e3c273';
+  ctx.textAlign = 'center';
+  ctx.font = `700 52px ${BATANG}`;
+  ctx.fillText('한영', w / 2, h * 0.38);
+  ctx.fillText('사전', w / 2, h * 0.38 + 62);
+  ctx.font = `400 17px ${BATANG}`;
+  ctx.fillText('KOREAN – ENGLISH', w / 2, h * 0.74);
+  ctx.fillRect(w * 0.3, h * 0.78, w * 0.4, 2);
+  ctx.font = `400 15px ${BATANG}`;
+  ctx.fillText('POCKET EDITION', w / 2, h * 0.84);
+}
+
+const SPEAK_ROWS = ['ABCDEF', 'GHIJKL', 'MNOPQR', 'STUVWX', 'YZ'];
+
+/** Eighth fragment's margin: a face, one eyebrow lifted, and the seconds it takes. */
+export function smileDoodle(ctx) {
+  const r = seeded(102);
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = '#2b3556';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  wobbly(ctx, ring(132, 452, 36, 40), 3, r);
+  ctx.beginPath();
+  ctx.arc(120, 452, 3.2, 0, Math.PI * 2);
+  ctx.arc(146, 452, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  wobbly(ctx, [[110, 434], [120, 426], [130, 434]], 2, r);
+  wobbly(ctx, [[138, 440], [147, 439], [156, 441]], 2, r);
+  ctx.beginPath();
+  ctx.arc(132, 462, 13, 0.25, Math.PI - 0.25);
+  ctx.stroke();
+  wobbly(ctx, ring(280, 452, 30, 30), 3, r);
+  wobbly(ctx, [[280, 452], [280, 432]], 1, r);
+  wobbly(ctx, [[280, 452], [294, 458]], 1, r);
+  wobbly(ctx, [[274, 418], [286, 418]], 1, r);
+  ctx.font = `700 22px ${BATANG}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('2초', 280, 504);
+  ctx.restore();
+}
+
+/** Eighth lesson's board: how it was done by hand, before the machine. */
+export function speechBoard(ctx, w, h, { done = false } = {}) {
+  chalkboard(ctx, w, h, 50, (c, r) => {
+    c.textAlign = 'left';
+    c.font = `700 56px ${BATANG}`;
+    c.fillText('말하는 법', 90, 96);
+    wobbly(c, [[90, 116], [310, 112]], 3, r);
+    c.font = `400 40px ${BATANG}`;
+    ['글자판 한 장', '눈썹이 올라가면', '그 글자!', '', '그다음엔 기계'].forEach((line, i) => c.fillText(line, 90, 206 + i * 58));
+    c.lineWidth = 5;
+    wobbly(c, [[860, 64], [1290, 64], [1290, 392], [860, 392], [860, 64]], 3, r);
+    c.font = `700 40px ${BATANG}`;
+    c.textAlign = 'center';
+    SPEAK_ROWS.forEach((row, i) => [...row].forEach((ch, k) => c.fillText(ch, 920 + k * 68, 130 + i * 62)));
+    c.textAlign = 'left';
+    // an eye under a lifted eyebrow
+    wobbly(c, ring(1410, 292, 44, 26), 3, r);
+    c.beginPath();
+    c.arc(1410, 292, 11, 0, Math.PI * 2);
+    c.fill();
+    wobbly(c, [[1350, 226], [1380, 190], [1420, 182], [1466, 196]], 3, r);
+    c.lineWidth = 4;
+    wobbly(c, [[1342, 250], [1334, 232]], 2, r);
+    wobbly(c, [[1480, 250], [1494, 230]], 2, r);
+    if (done) {
+      c.fillStyle = c.strokeStyle = '#f2d878';
+      c.font = `700 120px ${BATANG}`;
+      c.fillText('HELP', 90, 566);
+      wobbly(c, [[90, 590], [470, 584]], 3, r);
+    }
+  });
+}
+
+/** The desk computer running the speaking machine; the row being lit, or the word it said. */
+export function speechScreen(ctx, w, h, { said = false } = {}) {
+  ctx.fillStyle = '#17211f';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(150,255,170,0.9)';
+  ctx.textAlign = 'left';
+  ctx.font = `400 24px ${DODUM}`;
+  ctx.fillText(said ? '말했어요' : '말하는 기계', 22, 38);
+  ctx.font = `700 21px ${DODUM}`;
+  SPEAK_ROWS.forEach((row, i) => {
+    if (i === 1 && !said) {
+      ctx.fillStyle = 'rgba(150,255,170,0.2)';
+      ctx.fillRect(18, 74 + i * 24 - 17, 196, 23);
+      ctx.fillStyle = 'rgba(150,255,170,0.9)';
+    }
+    [...row].forEach((ch, k) => ctx.fillText(ch, 26 + k * 30, 74 + i * 24));
+  });
+  ctx.font = `700 30px ${DODUM}`;
+  ctx.fillText(said ? '> HELP' : '> _', 22, 196);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  for (let y = 0; y < h; y += 5) ctx.fillRect(0, y, w, 2);
+}
+
+/** The technician's sheet on the front desk: a title, a small keyboard, and the shape of instructions. */
+export function manualSheet(ctx, w, h) {
+  const r = seeded(103);
+  ctx.fillStyle = '#f2eee0';
+  ctx.fillRect(0, 0, w, h);
+  speckle(ctx, w, h, 120, ['rgba(120,100,60,0.1)'], 2, r);
+  ctx.fillStyle = '#2f3347';
+  ctx.textAlign = 'left';
+  ctx.font = `700 33px ${BATANG}`;
+  ctx.fillText('신호 하나로', 34, 66);
+  ctx.fillText('말하는 법', 34, 108);
+  ctx.strokeStyle = 'rgba(47,51,71,0.7)';
+  ctx.lineWidth = 3;
+  wobbly(ctx, [[34, 124], [w - 40, 122]], 2, r);
+  ctx.font = `700 24px ${DODUM}`;
+  SPEAK_ROWS.forEach((row, i) => {
+    if (i === 1) {
+      ctx.fillStyle = 'rgba(224,183,95,0.55)';
+      ctx.fillRect(30, 150 + i * 32 - 22, 200, 30);
+      ctx.fillStyle = '#2f3347';
+    }
+    [...row].forEach((ch, k) => ctx.fillText(ch, 38 + k * 32, 150 + i * 32));
+  });
+  ctx.strokeStyle = '#b3372a';
+  ctx.lineWidth = 3.5;
+  wobbly(ctx, [[262, 188], [300, 188]], 1.5, r);
+  wobbly(ctx, [[290, 178], [302, 188], [290, 198]], 1.5, r);
+  ctx.strokeStyle = 'rgba(47,51,71,0.55)';
+  ctx.lineWidth = 5;
+  for (let i = 0; i < 7; i++) wobbly(ctx, [[34, 340 + i * 22], [34 + (w - 90) * (i % 3 === 2 ? 0.5 : 0.97), 340 + i * 22]], 1.5, r);
+}
+
+/** The notebook's last margin: eight small stars in a row. */
+export function lastDoodle(ctx) {
+  ctx.save();
+  ctx.fillStyle = '#c9922c';
+  for (let i = 0; i < 8; i++) {
+    star(ctx, 78 + (i % 4) * 82, 410 + Math.floor(i / 4) * 64, 21);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** The last lesson's board: eight stars in a row, and the name once it has been called. */
+export function finaleBoard(ctx, w, h, { done = false } = {}) {
+  chalkboard(ctx, w, h, 51, (c, r) => {
+    c.textAlign = 'left';
+    c.font = `700 56px ${BATANG}`;
+    c.fillText('마지막 수업', 90, 96);
+    wobbly(c, [[90, 116], [390, 112]], 3, r);
+    c.font = `400 40px ${BATANG}`;
+    ['여덟 줄,', '여덟 조각,', '그리고 이름 하나'].forEach((line, i) => c.fillText(line, 90, 206 + i * 58));
+    c.lineWidth = 5;
+    for (let i = 0; i < 8; i++) {
+      star(c, 190 + i * 170, 470, 56);
+      if (done) {
+        c.save();
+        c.fillStyle = '#f2d878';
+        c.fill();
+        c.restore();
+      }
+      c.stroke();
+    }
+    if (done) {
+      c.fillStyle = c.strokeStyle = '#f2d878';
+      c.textAlign = 'center';
+      c.font = `700 118px ${BATANG}`;
+      c.fillText('S. HAWKING', 1020, 250);
+      wobbly(c, [[640, 276], [1400, 270]], 3, r);
+    }
+  });
+}
+
 /** The coach's clipboard on the front desk: only the shape of writing. */
 export function clipboardSheet(ctx, w, h) {
   const r = seeded(92);
@@ -1072,5 +1505,10 @@ export const PAINTERS = {
   notes,
   clipboard: clipboardSheet,
   priestMap: (ctx, w, h) => priestMapArt(ctx, w, h),
+  editorNote: editorSheet,
+  bookCover,
+  airmail: airmailEnvelope,
+  dictCover,
+  manual: manualSheet,
   ...Object.fromEntries(SCIENTISTS.map((card) => [`sci-${card.id}`, (ctx, w, h) => sciCard(ctx, w, h, card)])),
 };

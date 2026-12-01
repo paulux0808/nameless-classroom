@@ -74,6 +74,25 @@ export function build() {
     b.hotspot('priestMap', () => P.priestMap(b, [1.55, 0.74, 1.53], 0.09), 0.03);
   });
   b.group('globeStar', [4.55, 0.926, 0.63], () => P.globeStar(b, [4.55, 0.926, 0.63]));
+  // the sixth: the editor's sheet on the front desk, and the book once printed
+  b.group('editorNote', [1.55, 0.74, 1.53], () => {
+    b.hotspot('editorNote', () => P.editorNote(b, [1.55, 0.74, 1.53], -0.08), 0.03);
+  });
+  b.group('newBook', [4.55, 0.92, 0.63], () => P.newBook(b, [4.55, 0.92, 0.63], 0.22));
+  b.group('bookStar', [4.58, 0.969, 0.66], () => P.bookStar(b, [4.58, 0.969, 0.66]));
+  // the seventh: the interpreter's envelope on the front-left desk, the dictionary on the back desk, nearest the viewer
+  b.group('airmail', [1.55, 0.74, 1.53], () => {
+    b.hotspot('airmail', () => P.airmail(b, [1.55, 0.74, 1.53], 0.12), 0.03);
+  });
+  b.group('dictionary', [3.08, 0.74, 4.02], () => {
+    b.hotspot('dictionary', () => P.dictionary(b, [3.08, 0.74, 4.02], 0.2), 0.02);
+  });
+  b.group('dictStar', [3.08, 0.8, 4.02], () => P.dictStar(b, [3.08, 0.8, 4.02]));
+  // the eighth: the technician's manual on the front-left desk, and the first-aid case that lands on the teacher's desk
+  b.group('manual', [1.55, 0.74, 1.53], () => {
+    b.hotspot('manual', () => P.manual(b, [1.55, 0.74, 1.53], -0.05), 0.03);
+  });
+  b.hotspot('kit', () => P.firstAidKit(b, [4.52, 0.92, 0.63], 0.14), 0.03);
   P.diary(b, [1.53, 0.74, 2.73], 0.06);
   P.lockBox(b, [3.02, 0.74, 2.68], -0.1);
   P.lyingBook(b, [1.5, 0.74, 4.06], 0.4, [0.2, 0.03, 0.15], C.yellowbook);

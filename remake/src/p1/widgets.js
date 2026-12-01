@@ -79,8 +79,8 @@ export function childDiary(chapter, { onClose, next, onNext } = {}) {
   ], { onClose, label: '일기장' });
 }
 
-export function slip({ title, lines, sign, list = false }, { onClose } = {}) {
-  openSheet(list ? 'slip memo' : 'slip', [
+export function slip({ title, lines, sign, list = false, kind = '' }, { onClose } = {}) {
+  openSheet(`${list ? 'slip memo' : 'slip'}${kind ? ` ${kind}` : ''}`, [
     el('h2', {}, title),
     list ? el('ul', {}, lines.map((line) => el('li', {}, line))) : el('p', { class: 'hand' }, lines.join('\n')),
     el('p', { class: 'sign' }, `— ${sign}`),

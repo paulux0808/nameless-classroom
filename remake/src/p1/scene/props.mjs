@@ -546,3 +546,120 @@ export function priestMap(b, [x, y, z], ry = 0) {
     }
   });
 }
+
+// -------------------------------------------------------- sixth fragment ----
+/** The editor's sheet and red pencil on a pupil's desk; shown only in the sixth chapter. */
+export function editorNote(b, [x, y, z], ry = 0) {
+  const soft = { occlude: false };
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    b.add(box(0.215, 0.002, 0.16), { color: '#c8ad80', pos: [-0.04, 0.001, 0.04], rot: [0, -0.34, 0], ...soft });
+    b.add(box(0.196, 0.003, 0.256), { color: '#ebe6d8', pos: [0.02, 0.0035, -0.01], ...soft });
+    b.art('editorNote', 0.19, 0.25, [380, 500], { pos: [0.02, 0.0056, -0.01], rot: [-Math.PI / 2, 0, 0], albedo: albedoOf(C.paper), density: 2, ...soft });
+    b.add(bar(V3(0.15, 0.007, -0.07), V3(0.168, 0.007, 0.085), 0.0058, 8), { color: '#c1362b', ...soft });
+    b.add(bar(V3(0.168, 0.007, 0.085), V3(0.1698, 0.007, 0.101), 0.0026, 6), { color: '#7a2019', ...soft });
+  });
+}
+
+/** The printed book lying on the teacher's desk. */
+export function newBook(b, [x, y, z], ry = 0) {
+  const soft = { occlude: false };
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    b.add(rbox(0.15, 0.009, 0.2, 0.002), { color: '#1b2450', pos: [0, 0.0045, 0], ...soft });
+    b.add(box(0.138, 0.024, 0.19), { color: '#efe8d4', pos: [0.004, 0.021, 0], ...soft });
+    b.add(rbox(0.15, 0.009, 0.2, 0.002), { color: '#1b2450', pos: [0, 0.0375, 0], ...soft });
+    b.add(rbox(0.012, 0.042, 0.2, 0.004), { color: '#1b2450', pos: [-0.072, 0.021, 0], ...soft });
+    b.art('bookCover', 0.14, 0.19, [300, 408], { pos: [0.002, 0.0427, 0], rot: [-Math.PI / 2, 0, 0], albedo: albedoOf('#1b2450'), density: 2.4, ...soft });
+    b.add(box(0.016, 0.002, 0.07), { color: '#b3372a', pos: [0.03, 0.021, 0.12], ...soft });
+  });
+}
+
+/** The star that came as a bookmark, resting on the cover. */
+export function bookStar(b, [x, y, z]) {
+  b.add(slab(starShape(0.028, 0.012), 0.01, 0.0025), { ...brass, color: '#e0bc62', pos: [x, y, z], rot: [-Math.PI / 2, 0, 0.5], occlude: false });
+}
+
+// ------------------------------------------------------- seventh fragment ----
+/** The interpreter's air-mail envelope on the front-left desk. */
+export function airmail(b, [x, y, z], ry = 0) {
+  const soft = { occlude: false };
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    b.add(box(0.2, 0.004, 0.125), { color: '#efe8d6', pos: [0, 0.002, 0], ...soft });
+    b.art('airmail', 0.2, 0.125, [380, 238], { pos: [0, 0.0043, 0], rot: [-Math.PI / 2, 0, 0], albedo: albedoOf('#efe8d6'), density: 2.2, ...soft });
+    // the folded note half out of its envelope
+    b.add(box(0.1, 0.002, 0.07), { color: '#f7f2e4', pos: [0.05, 0.0055, -0.068], rot: [0, 0.06, 0], ...soft });
+  });
+}
+
+/** A thick pocket dictionary lying shut on the front-right desk. */
+export function dictionary(b, [x, y, z], ry = 0) {
+  const soft = { occlude: false };
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    const w = 0.17, d = 0.235, t = 0.055, cover = 0.006;
+    b.add(rbox(w, cover, d, 0.002, 1), { mat: 'fabric', color: '#6b2430', pos: [0, cover / 2, 0], ...soft });
+    b.add(rbox(w, cover, d, 0.002, 1), { mat: 'fabric', color: '#6b2430', pos: [0, t - cover / 2, 0], ...soft });
+    b.add(rbox(0.013, t, d, 0.005, 2), { mat: 'fabric', color: '#6b2430', pos: [-w / 2 + 0.005, t / 2, 0], ...soft });
+    b.add(box(w - 0.018, t - cover * 2, d - 0.01), { color: '#ebe3cd', pos: [0.003, t / 2, 0], density: 0.6, ...soft });
+    b.art('dictCover', w - 0.012, d - 0.012, [340, 470], { pos: [0.003, t + 0.0003, 0], rot: [-Math.PI / 2, 0, 0], albedo: albedoOf('#6b2430'), density: 2.2, ...soft });
+    // thumb notches along the fore-edge
+    for (let i = 0; i < 6; i++) b.add(box(0.0012, t - 0.016, 0.014), { color: '#c9a45a', pos: [w / 2 - 0.0035, t / 2, -0.095 + i * 0.038], ...soft });
+  });
+}
+
+/** The brass star that comes up out of the dictionary. */
+export function dictStar(b, [x, y, z]) {
+  b.add(slab(starShape(0.03, 0.013), 0.01, 0.0025), { ...brass, color: '#e0bc62', pos: [x, y, z], rot: [-Math.PI / 2, 0, -0.3], occlude: false });
+}
+
+// -------------------------------------------------------- eighth fragment ----
+/** The technician's typed sheet on the front-left desk, a binder clip on its top edge. */
+export function manual(b, [x, y, z], ry = 0) {
+  const soft = { occlude: false };
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    b.add(box(0.19, 0.002, 0.25), { color: '#dcd6c4', pos: [0.012, 0.001, 0.01], rot: [0, 0.07, 0], ...soft });
+    b.add(box(0.196, 0.0035, 0.256), { color: '#ece8da', pos: [0, 0.0037, 0], ...soft });
+    b.art('manual', 0.19, 0.25, [380, 500], { pos: [0, 0.0057, 0], rot: [-Math.PI / 2, 0, 0], albedo: albedoOf('#efeadb'), density: 2, ...soft });
+    b.add(rbox(0.05, 0.011, 0.014, 0.003), { color: '#2b2f38', pos: [0.0, 0.0105, -0.122], ...soft });
+    b.add(bar(V3(-0.018, 0.0105, -0.131), V3(-0.018, 0.0105, -0.108), 0.0014, 6), { ...brass, ...soft });
+    b.add(bar(V3(0.018, 0.0105, -0.131), V3(0.018, 0.0105, -0.108), 0.0014, 6), { ...brass, ...soft });
+  });
+}
+
+/**
+ * The white first-aid case that is set down on the teacher's desk once help is called.
+ * Three pieces, so each can move on its own: the body, the hinged lid and the star inside.
+ */
+export function firstAidKit(b, [x, y, z], ry = 0) {
+  const w = 0.2, h = 0.062, d = 0.13, t = 0.006;
+  const soft = { occlude: false };
+  const shell = { color: '#eeebe2', jitter: 0.004, ...soft };
+  const red = { color: '#c3322a', ...soft };
+  b.at({ pos: [x, y, z], rot: [0, ry, 0] }, () => {
+    b.group('kit', [0, 0, 0], () => {
+      b.add(rbox(w, t, d, 0.003), { ...shell, pos: [0, t / 2, 0] });
+      b.add(rbox(w, h, t, 0.003), { ...shell, pos: [0, h / 2, d / 2 - t / 2] });
+      b.add(rbox(w, h, t, 0.003), { ...shell, pos: [0, h / 2, -d / 2 + t / 2] });
+      b.add(rbox(t, h, d - 2 * t, 0.003), { ...shell, pos: [-w / 2 + t / 2, h / 2, 0] });
+      b.add(rbox(t, h, d - 2 * t, 0.003), { ...shell, pos: [w / 2 - t / 2, h / 2, 0] });
+      b.add(box(w - 2 * t - 0.004, 0.003, d - 2 * t - 0.004), { color: '#c9dde4', pos: [0, t + 0.0015, 0], ...soft });
+      // what packs it: a roll of gauze, a small brown bottle, a tin of plasters
+      b.add(puck(0.017, 0.042, 0.003, 18), { color: '#f6f3ea', pos: [-0.066, t + 0.022, 0.012], ...soft });
+      b.add(puck(0.012, 0.04, 0.003, 14), { color: '#7a4a24', pos: [-0.03, t + 0.021, -0.022], ...soft });
+      b.add(puck(0.0095, 0.009, 0.002, 12), { color: '#eeebe2', pos: [-0.03, t + 0.0445, -0.022], ...soft });
+      b.add(rbox(0.05, 0.014, 0.034, 0.004), { color: '#8fa5b8', pos: [0.075, t + 0.007, -0.03], ...soft });
+      // the clasp that holds the lid down
+      b.add(rbox(0.026, 0.02, 0.008, 0.003), { mat: 'metal', color: '#b9bcc2', pos: [0, h - 0.006, d / 2 + 0.003], ...soft });
+    });
+    // the star waits flat on the lining; it only shows once the lid is up
+    b.group('kitStar', [0.05, t + 0.012, 0.0], () => {
+      b.add(slab(starShape(0.032, 0.014), 0.01, 0.0025), { ...brass, color: '#e0bc62', pos: [0.05, t + 0.012, 0.0], rot: [-Math.PI / 2, 0, 0.3], occlude: false });
+    });
+    // the lid never blocks light, so the case is baked as it looks once opened
+    b.group('kitLid', [0, h, -d / 2], () => {
+      b.add(rbox(w + 0.004, 0.02, d + 0.004, 0.006, 2), { ...shell, pos: [0, h + 0.01, 0] });
+      b.add(box(0.1, 0.0016, 0.026), { ...red, pos: [0, h + 0.0208, 0.0] });
+      b.add(box(0.026, 0.0016, 0.1), { ...red, pos: [0, h + 0.0208, 0.0] });
+      b.add(rbox(0.026, 0.012, 0.006, 0.002), { mat: 'metal', color: '#b9bcc2', pos: [0, h + 0.006, d / 2 + 0.004], ...soft });
+      b.add(rbox(0.07, 0.008, 0.012, 0.004), { color: '#2b2f38', pos: [0, h + 0.024, 0.045], ...soft });
+    });
+  });
+}

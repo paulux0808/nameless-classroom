@@ -306,6 +306,7 @@ export async function boot(part) {
     restart,
     refreshProgress: progress,
     recordButton,
+    openRecord: () => { play('page'); openRecord(part.record, { onClose: invalidate }); },
     repaint(key, painter) {
       paintRegion(artCanvas, manifest.art.regions, key, painter);
       world.artTexture.needsUpdate = true;
