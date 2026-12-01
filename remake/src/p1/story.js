@@ -226,7 +226,7 @@ export const CH3 = {
   heading: '세 번째 조각',
   title: '대학의 스포츠팀',
   startTip: '일기장의 새 장부터 읽어 보세요.',
-  doneTip: '다음 조각은 만들고 있어요.',
+  doneTip: '일기장의 다음 장을 넘겨 보세요.',
   pages: {
     left: ['세 번째 조각', '', '대학에 온 지', '세 해가 됐다.', '나는 작고 가볍고', '힘이 없다.', '그런데 여기에', '가벼워야만 하는', '자리가 있었다.'],
     right: ['우리 배에는', '아홉이 탄다.', '창고 명단판에서', '이름패가 떨어졌다.', '다시 꽂는 건', '타수의 일.', '', '추신. 요즘', '신발끈이 풀린다.'],
@@ -316,9 +316,9 @@ export const CH3 = {
   },
   done: {
     title: '세 번째 조각을 마쳤어요',
-    body: '다음 조각 “한 점에 대한 연구”는 만들고 있어요.\n문제의 흐름이 자연스러웠는지 알려 주세요.',
+    body: '일기장의 다음 장에 네 번째 조각이 적혀 있어요.',
+    next: '다음 장 넘기기',
     stay: '더 둘러보기',
-    again: '처음부터 다시',
   },
 };
 
@@ -326,4 +326,107 @@ export const CH3 = {
 export function checkCrew(seats) {
   const placed = ['s1', 's2', 's4', 's5', 's7', 's8', 'cox'].map((id) => (seats[id] || '---').slice(0, 3)).join('.');
   return rot13(placed) === 'nag.pue.ubj.qen.wbu.wnz.zr';
+}
+
+/**
+ * Five galaxies on the fourth lesson's sky chart: distance in hundred millions of
+ * light years, and how many ticks their dark lines have slid toward the red.
+ * The cloudy one has to be worked out from the others.
+ */
+export const SKY = [
+  { id: 'ga', name: '가', d: 2, shift: 4, angle: -2.5, tilt: 0.5 },
+  { id: 'na', name: '나', d: 5, shift: 10, angle: -0.55, tilt: -0.7 },
+  { id: 'da', name: '다', d: 3, shift: 6, angle: 0.75, tilt: 1.2 },
+  { id: 'ra', name: '라', d: 6, shift: 12, angle: 2.4, tilt: -0.2 },
+  { id: 'ma', name: '마', d: 4.5, shift: null, angle: -1.55, tilt: 0.9, cloudy: true },
+];
+
+export const CH4 = {
+  n: 4,
+  heading: '네 번째 조각',
+  title: '한 점에 대한 연구',
+  startTip: '일기장의 새 장을 읽어 보세요.',
+  doneTip: '다음 조각은 만들고 있어요.',
+  pages: {
+    left: ['네 번째 조각', '', '별이 무너지면', '끝내 한 점이', '된다는 증명이', '나왔다.', '그 필름을', '거꾸로 돌리면', '어떻게 될까?'],
+    right: ['은하들은 지금', '서로 멀어진다.', '되감으면', '가까워진다.', '모두 같은 때에', '한곳에 모인다면', '우주에도', '첫날이 있다.'],
+  },
+  diaryTitle: '네 번째 조각 · 한 점에 대한 연구',
+  diary: [
+    '1965년 6월 1일',
+    '런던의 수학자 펜로즈 선생이 놀라운 것을 증명했다. 별이 제 무게로 무너지기 시작하면 끝내 한 점에 이르고, 거기서는 시간도 공간도 끝난다고.',
+    '그런데 나는 끝보다 시작이 궁금하다. 그 필름을 거꾸로 돌리면 어떻게 될까?',
+    '은하들은 지금 서로 멀어지고 있다. 되감으면 점점 가까워진다. 모두 같은 순간에 한곳에 모인다면, 우주에도 첫날이 있었던 거다.',
+    '교실 망원경에 분광기를 달아 두었다. 은하 빛 속의 검은 선이 붉은 쪽으로 밀린 만큼이 멀어지는 빠르기다. 다섯을 다 보려 했는데 하나는 구름이 가렸다. 그래도 알아낼 수 있을 것 같다.',
+    '추신. 요즘은 지팡이를 짚는다. 생각에는 지팡이가 필요 없다.',
+  ],
+  scope: {
+    action: '분광기로 보기',
+    label: '분광기',
+    title: (name) => `은하 ${name}`,
+    far: (d) => `거리 ${d}억 광년`,
+    lab: '실험실에서 본 검은 선',
+    galaxy: (name) => `은하 ${name}의 검은 선`,
+    cloud: '구름이 가려 선을 읽을 수 없어요.',
+    help: '검은 선이 붉은 쪽으로 몇 칸 밀렸는지 보세요.\n한 칸은 초속 1,000 km예요.',
+    unit: '밀린 칸',
+    prev: '◀ 이전 은하',
+    next: '다음 은하 ▶',
+    close: '망원경에서 눈 떼기',
+    look: '황동 망원경. 접안렌즈에 분광기가 달려 있어요.',
+  },
+  board: {
+    action: '시간 되감기',
+    look: '분필로 그린 하늘 지도. 가운데가 우리 은하예요.',
+    done: '다섯 은하가 한 점에 모였던 하늘 지도.',
+  },
+  balloon: {
+    action: '바람 빼 보기',
+    toast: '바람이 빠지자 점들이 서로 가까워졌어요.',
+  },
+  rewind: {
+    label: '하늘 지도',
+    title: '시간 되감기',
+    sub: '은하마다 빠르기를 맞추고 아래 손잡이를 과거로 밀어요.',
+    past: '◀ 과거',
+    now: '지금',
+    ago: (n) => (n === 0 ? '지금' : `${n}억 년 전`),
+    slider: '시간 손잡이',
+    speed: (name) => `${name} 빠르기`,
+    us: '우리 은하',
+    peek: '관측 기록',
+    note: (name, d, shift) => (shift === null ? `${name}  ${d}억 광년 · 구름` : `${name}  ${d}억 광년 · ${shift}칸`),
+    unseen: (name) => `${name}  아직 못 봄`,
+    notSeen: '망원경으로 다섯 은하를 먼저 살펴보세요.',
+    scattered: '은하들이 같은 순간에 모이지 않아요.',
+    other: '한 점에 모이긴 했지만, 망원경이 본 빛과 달라요.',
+    won: '모두가 한 점에. 우주의 첫날이에요.',
+    next: '별 줍기',
+  },
+  hints: [
+    '망원경에 분광기를 달아 두었네. 은하를 하나씩 넘겨 보며 거리와 밀린 칸을 살피게.',
+    '네 은하를 견주어 보게. 거리가 두 배면 밀린 칸도 두 배라네. 구름에 가린 은하도 거리는 알 수 있지.',
+    '빠르기는 가 4, 나 10, 다 6, 라 12, 마 9. 맞춘 뒤에 손잡이를 ‘과거’ 끝까지 밀게.',
+  ],
+  reward: {
+    title: '네 번째 조각을 찾았어요',
+    body: [
+      '다섯 은하가 한꺼번에 한 점으로 모여들자, 칠판 한가운데에서 황동 별 하나가 톡 떨어졌습니다.',
+      '“끝을 거꾸로 돌렸더니 시작이 되었다.\n우주에도 첫날이 있었다.”',
+      '별 뒷면에는 글자 하나가 새겨져 있어요.',
+    ],
+    letter: 'H',
+    ok: '별 간직하기',
+  },
+  done: {
+    title: '네 번째 조각을 마쳤어요',
+    body: '다음 조각 “낯선 지도”는 만들고 있어요.\n문제의 흐름이 자연스러웠는지 알려 주세요.',
+    stay: '더 둘러보기',
+    again: '처음부터 다시',
+  },
+};
+
+/** True when every galaxy has its own speed. */
+export function checkSpeeds(speeds) {
+  return SKY.map(({ id }) => ((Number(speeds[id]) || 0) * 7 + 3) % 17).join('.') === '14.5.11.2.15';
 }

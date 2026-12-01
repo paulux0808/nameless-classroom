@@ -367,3 +367,76 @@ body.sheet-open #markers, body.sheet-open #bottom { visibility: hidden; }
   .panel.chaptercard { padding-top: 18px; justify-content: center; }
   .chaptercard h2 { font-size: 22px; margin-bottom: 14px; }
 }
+
+/* the spectroscope on the telescope */
+.scope.spectro { justify-content: flex-start; gap: 8px; padding: calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(12px + var(--safe-b)) calc(14px + var(--safe-l)); overflow-y: auto; }
+.spectro h2 { font: 700 21px/1.3 var(--story); }
+.spectro .far { font-size: 14px; color: var(--brass); }
+.spectro .views { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.spectro canvas.lens { width: min(60vw, 32vh, 300px); height: auto; aspect-ratio: 1; flex: none; border-radius: 50%; border: 5px solid #8a6a2e; box-shadow: 0 0 0 4px #2a2113, 0 0 44px rgba(120, 150, 220, 0.25); animation: none; }
+.spectro canvas.bars { width: min(100%, 440px, 74vh); height: auto; flex: none; border-radius: 10px; border: 1px solid var(--night-line); animation: none; }
+.scope.spectro p.how { font: 400 13px/1.6 var(--story); color: var(--chalk-dim); }
+.spectro .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 440px); margin-top: auto; }
+.spectro .foot button { min-height: 46px; border-radius: 14px; font-size: 14px; }
+.spectro .foot .prev, .spectro .foot .next { background: var(--night-soft); border: 1px solid var(--night-line); }
+.spectro .foot .primary { grid-column: 1 / -1; width: 100%; }
+
+/* winding the sky back */
+.rewind { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: calc(10px + var(--safe-t)) calc(12px + var(--safe-r)) calc(10px + var(--safe-b)) calc(12px + var(--safe-l)); background: #0b0f20; opacity: 0; transition: opacity 0.25s; overflow-y: auto; }
+.rewind.open { opacity: 1; }
+.rewind > .close { position: absolute; top: calc(6px + var(--safe-t)); right: calc(6px + var(--safe-r)); }
+.rewind h2 { font: 700 19px/1.3 var(--story); }
+.rewind .sub { font-size: 12.5px; color: var(--chalk-dim); text-align: center; }
+.rewind .chart { position: relative; flex: 1 1 240px; min-height: 220px; width: 100%; max-width: 520px; }
+.rewind .chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; border: 1px solid var(--night-line); }
+.rewind .notes { position: absolute; left: 8px; right: 8px; top: 8px; list-style: none; padding: 10px 14px; border-radius: 10px; background: rgba(244, 238, 220, 0.96); color: #27408a; font: 400 14px/1.9 var(--ui); white-space: pre; }
+.rewind .ago { font: 700 17px/1.4 var(--story); color: var(--brass); min-height: 1.4em; font-variant-numeric: tabular-nums; }
+.rewind .time { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; width: 100%; max-width: 520px; font-size: 12px; color: var(--chalk-dim); }
+.rewind input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; touch-action: pan-y; }
+.rewind input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f2d878, #4a5578 70%); }
+.rewind input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--brass); border: 3px solid #fff4d6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.rewind input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: #4a5578; }
+.rewind input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--brass); border: 3px solid #fff4d6; }
+.rewind input[type='range']:disabled { opacity: 0.6; }
+.rewind .speeds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 520px; }
+.rewind .col { display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 2px; padding: 4px 3px; border-radius: 12px; background: var(--night-soft); border: 1px solid var(--night-line); }
+.rewind .col b { font: 700 14px var(--story); color: #f2d878; }
+.rewind .col button { min-height: 34px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); font-size: 19px; }
+.rewind .col button:disabled { opacity: 0.35; }
+.rewind .col output { font: 700 20px/1.5 var(--ui); font-variant-numeric: tabular-nums; }
+.rewind .message { font: 400 14px/1.5 var(--story); text-align: center; min-height: 1.5em; color: #ffd9a8; }
+.rewind .peek { min-height: 30px; font-size: 12px; color: var(--brass); text-decoration: underline; padding: 0 6px; }
+.rewind .onward { flex: none; width: 100%; max-width: 520px; }
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .scope.spectro { display: flex; gap: 4px; padding-top: calc(6px + var(--safe-t)); padding-bottom: calc(6px + var(--safe-b)); }
+  .spectro h2 { font-size: 16px; }
+  .spectro .far { font-size: 12px; }
+  .spectro .views { flex-direction: row; justify-content: center; gap: 16px; }
+  .spectro canvas.lens { width: min(46vh, 26vw); grid-column: auto; grid-row: auto; }
+  .spectro canvas.bars { width: min(52vw, 88vh); }
+  .scope.spectro p.how { grid-column: auto; grid-row: auto; font-size: 12px; max-width: none; white-space: normal; }
+  .spectro .foot { grid-template-columns: 1fr 1fr 1.3fr; width: min(100%, 560px); }
+  .spectro .foot .primary { grid-column: auto; grid-row: auto; }
+  .spectro .foot button { min-height: 40px; }
+  .rewind { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-rows: auto auto auto auto auto auto 1fr auto; column-gap: 12px; row-gap: 4px; overflow: hidden; }
+  .rewind > * { grid-column: 2; }
+  .rewind .chart { grid-column: 1; grid-row: 1 / -1; min-height: 0; height: 100%; max-width: none; }
+  .rewind h2 { margin-top: 4px; font-size: 16px; }
+  .rewind .sub { display: none; }
+  .rewind .col button { min-height: 26px; font-size: 16px; }
+  .rewind .col output { font-size: 16px; line-height: 1.3; }
+  .rewind input[type='range'] { height: 30px; }
+  .rewind .ago { font-size: 15px; text-align: center; }
+}
+
+@media (max-height: 600px) and (orientation: portrait) {
+  .rewind { gap: 4px; }
+  .rewind .sub { display: none; }
+  .rewind .chart { min-height: 180px; flex-basis: 180px; }
+  .rewind .col button { min-height: 30px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .spectro canvas.lens { width: min(52vh, 28vw); }
+  .spectro canvas.bars { width: min(56vw, 100vh); }
+}

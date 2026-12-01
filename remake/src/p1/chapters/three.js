@@ -45,7 +45,7 @@ async function board(g) {
   g.invalidate();
 }
 
-function row(g) {
+function row(g, turnPage) {
   river({
     text: CH3.river,
     play: g.play,
@@ -54,13 +54,13 @@ function row(g) {
       g.state.raced = true;
       g.save();
       g.updateBars();
-      if (!solved(g, 3)) takeStar(g);
+      if (!solved(g, 3)) takeStar(g, turnPage);
     },
   });
   g.placeMarkers();
 }
 
-const takeStar = (g) => giveStar(g, CH3, { done: { onAgain: g.restart } });
+const takeStar = (g, turnPage) => giveStar(g, CH3, { done: { onNext: turnPage } });
 
 export function readCoach(g) {
   g.play('page');
@@ -85,8 +85,8 @@ export const three = {
     setLid(g, 1);
   },
 
-  diary(g) {
-    diary(CH3, { onClose: () => g.invalidate() });
+  diary(g, { turnPage }) {
+    diary(CH3, { onClose: () => g.invalidate(), next: solved(g, 3) ? CH3.done.next : null, onNext: turnPage });
   },
 
   box: {
@@ -113,10 +113,10 @@ export const three = {
       if (!g.state.crewSet) return CH3.boat.look;
       return g.state.raced ? CH3.boat.done : CH3.boat.ready;
     },
-    act: (g) => {
+    act: (g, { turnPage }) => {
       if (!g.state.crewSet) openCrew(g);
-      else if (!g.state.raced) row(g);
-      else if (!solved(g, 3)) takeStar(g);
+      else if (!g.state.raced) row(g, turnPage);
+      else if (!solved(g, 3)) takeStar(g, turnPage);
     },
   },
 };

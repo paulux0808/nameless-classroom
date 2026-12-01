@@ -1,6 +1,6 @@
 // Part 1 pictures and writing, painted onto the room's canvas atlas.
 import { BATANG, DODUM, seeded, wobbly, ring, speckle, star } from '../common/draw.js';
-import { CH1, CH2, CH3, CREW, SCIENTISTS } from './story.js';
+import { CH1, CH2, CH3, CREW, SCIENTISTS, SKY } from './story.js';
 
 /** Jupiter with its four large moons, used on the board and through the telescope. */
 export function jupiterBands(ctx, cx, cy, radius) {
@@ -799,6 +799,93 @@ export function rosterBoard(ctx, w, h) {
     c.fillText('← 뱃머리', 84, y - 62);
     c.fillText('노잡이는 뒤를,', 1220, 430);
     c.fillText('타수만 앞을 본다', 1220, 474);
+  });
+}
+
+// ------------------------------------------------------ fourth fragment ----
+/** A star falling in on itself, and the question of running it backwards. */
+export function collapseDoodle(ctx) {
+  const r = seeded(94);
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = '#2b3556';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  const y = 458;
+  wobbly(ctx, ring(112, y, 30, 30), 2, r);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.2, c = Math.cos(a), s = Math.sin(a);
+    wobbly(ctx, [[112 + c * 56, y + s * 56], [112 + c * 38, y + s * 38]], 1, r);
+    wobbly(ctx, [[112 + c * 44 - s * 6, y + s * 44 + c * 6], [112 + c * 37, y + s * 37], [112 + c * 44 + s * 6, y + s * 44 - c * 6]], 1, r);
+  }
+  wobbly(ctx, [[184, y], [250, y]], 1.5, r);
+  wobbly(ctx, [[238, y - 8], [252, y], [238, y + 8]], 1, r);
+  ctx.beginPath();
+  ctx.arc(284, y, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#b33a30';
+  wobbly(ctx, [[282, y - 24], [250, y - 52], [196, y - 62], [150, y - 44]], 2, r);
+  wobbly(ctx, [[160, y - 58], [148, y - 43], [166, y - 38]], 1, r);
+  ctx.fillStyle = '#b33a30';
+  ctx.font = `700 24px ${BATANG}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('거꾸로?', 222, y - 72);
+  ctx.restore();
+}
+
+/** The sky chart on the board: our galaxy and five others drifting away. */
+export function skyBoard(ctx, w, h, { done = false } = {}) {
+  chalkboard(ctx, w, h, 46, (c, r) => {
+    c.textAlign = 'left';
+    c.font = `700 56px ${BATANG}`;
+    c.fillText('하늘 지도', 90, 96);
+    wobbly(c, [[90, 116], [356, 112]], 3, r);
+    c.font = `400 38px ${BATANG}`;
+    ['별이 무너지면', '→ 한 점', '', '필름을 거꾸로', '돌리면?'].forEach((line, i) => c.fillText(line, 90, 200 + i * 56));
+    c.fillStyle = 'rgba(241,239,228,0.75)';
+    c.font = `400 30px ${BATANG}`;
+    c.fillText('거리는 억 광년', 90, 548);
+    c.fillText('빠르기 = ?', 90, 592);
+
+    const cx = 960, cy = 326, unit = 46;
+    const spiral = (x, y, size, turn) => {
+      for (let arm = 0; arm < 2; arm++) {
+        const pts = [];
+        for (let i = 0; i <= 18; i++) {
+          const t = i / 18, a = arm * Math.PI + t * 3.8 + turn;
+          pts.push([x + Math.cos(a) * size * t, y + Math.sin(a) * size * t * 0.62]);
+        }
+        wobbly(c, pts, 1.5, r);
+      }
+      c.beginPath();
+      c.arc(x, y, 5, 0, Math.PI * 2);
+      c.fill();
+    };
+    c.fillStyle = c.strokeStyle = '#f2d878';
+    spiral(cx, cy, 44, 0.3);
+    c.font = `700 30px ${BATANG}`;
+    c.textAlign = 'center';
+    c.fillText('우리', cx, cy + 62);
+    for (const g of SKY) {
+      const dx = Math.cos(g.angle), dy = Math.sin(g.angle);
+      const x = cx + dx * g.d * unit * 1.12, y = cy + dy * g.d * unit * 0.98;
+      c.fillStyle = c.strokeStyle = '#f1efe4';
+      spiral(x, y, 32, g.tilt);
+      c.textAlign = 'center';
+      c.font = `700 30px ${BATANG}`;
+      c.fillText(`${g.name} ${g.d}억`, x, y + (dy > 0.2 ? 60 : -40));
+      // which way it is going
+      c.strokeStyle = 'rgba(242,216,120,0.9)';
+      wobbly(c, [[x + dx * 40, y + dy * 28], [x + dx * 84, y + dy * 62]], 1.5, r);
+      const ex = x + dx * 84, ey = y + dy * 62, a = Math.atan2(dy * 62 - dy * 28, dx * 84 - dx * 40);
+      wobbly(c, [[ex - Math.cos(a - 0.5) * 16, ey - Math.sin(a - 0.5) * 16], [ex, ey], [ex - Math.cos(a + 0.5) * 16, ey - Math.sin(a + 0.5) * 16]], 1, r);
+    }
+    if (done) {
+      c.strokeStyle = c.fillStyle = '#f2d878';
+      wobbly(c, ring(cx, cy, 74, 52), 3, r);
+      c.textAlign = 'left';
+      c.font = `700 40px ${BATANG}`;
+      c.fillText('첫날!', cx + 84, cy + 96);
+    }
   });
 }
 

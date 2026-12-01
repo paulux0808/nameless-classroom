@@ -64,6 +64,11 @@ export function build() {
   b.group('clipboard', [1.58, 0.74, 1.52], () => {
     b.hotspot('clipboard', () => P.clipboard(b, [1.58, 0.74, 1.52], 0.16), 0.03);
   });
+  // the fourth chapter puts a dotted balloon on the same desk
+  b.group('balloon', [1.56, 0.755, 1.52], () => {
+    b.hotspot('balloon', () => P.balloonSkin(b, [1.56, 0.755, 1.52]), 0.02);
+  });
+  b.group('balloonRing', [1.56, 0.74, 1.52], () => P.balloonRing(b, [1.56, 0.74, 1.52]));
   P.diary(b, [1.53, 0.74, 2.73], 0.06);
   P.lockBox(b, [3.02, 0.74, 2.68], -0.1);
   P.lyingBook(b, [1.5, 0.74, 4.06], 0.4, [0.2, 0.03, 0.15], C.yellowbook);

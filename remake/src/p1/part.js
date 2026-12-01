@@ -9,8 +9,9 @@ import { solved } from './chapters/common.js';
 import { one, repaintDials } from './chapters/one.js';
 import { two, readNote, FRIENDS } from './chapters/two.js';
 import { three, readCoach } from './chapters/three.js';
+import { four } from './chapters/four.js';
 
-const CHAPTERS = [one, two, three];
+const CHAPTERS = [one, two, three, four];
 const chapter = (g) => CHAPTERS[g.state.chapter - 1];
 const pointer = (name) => (g) => (chapter(g).pointers.includes(name) ? ['home'] : []);
 
@@ -31,6 +32,7 @@ function dress(g) {
   g.world.groups.notes.visible = g.state.chapter === 2;
   g.world.groups.clipboard.visible = g.state.chapter === 3;
   g.world.groups.crew.visible = g.state.crewSet || solved(g, 3);
+  g.world.groups.balloon.visible = g.world.groups.balloonRing.visible = g.state.chapter === 4;
   g.world.groups.boxStar.visible = !solved(g, 1);
   g.updateBars();
   g.placeMarkers();
@@ -67,8 +69,13 @@ const things = {
   },
   telescope: {
     from: pointer('telescope'),
-    action: () => TEXT.actions.telescope,
-    act: (g) => { g.play('tap'); eyepiece({ text: TEXT.scope, onClose: g.invalidate }); },
+    action: (g) => chapter(g).telescope?.action(g) ?? TEXT.actions.telescope,
+    caption: (g) => chapter(g).telescope?.caption(g) ?? TEXT.looks.telescope,
+    act: (g) => {
+      if (chapter(g).telescope) { chapter(g).telescope.act(g); return; }
+      g.play('tap');
+      eyepiece({ text: TEXT.scope, onClose: g.invalidate });
+    },
   },
   frames: { from: ['home'], flat: true, offset: [0, 0, 0.02], pickIn: (view) => view !== 'frames' },
   board: {
@@ -83,7 +90,7 @@ const things = {
     from: pointer('boat'),
     action: (g) => chapter(g).boat?.action(g) ?? null,
     caption: (g) => chapter(g).boat?.caption(g) ?? TEXT.looks.boat,
-    act: (g) => chapter(g).boat?.act(g),
+    act: (g) => chapter(g).boat?.act(g, steps(g)),
   },
   clipboard: {
     title: '코치 메모',
@@ -91,6 +98,12 @@ const things = {
     when: (g) => g.state.chapter === 3,
     seen: (g) => g.state.coach,
     act: (g) => readCoach(g),
+  },
+  balloon: {
+    title: '풍선',
+    from: pointer('balloon'),
+    when: (g) => g.state.chapter === 4,
+    act: (g) => chapter(g).balloon?.act(g),
   },
   teacher: { from: pointer('teacher'), offset: [-0.1, 0.03, 0] },
   stars: { from: pointer('stars'), flat: true },
@@ -122,6 +135,9 @@ const blank = () => ({
   crewSet: false,
   raced: false,
   coach: false,
+  sky: {},
+  speeds: {},
+  rewound: false,
 });
 
 const digitsOk = (d) => Array.isArray(d) && d.length === 8;

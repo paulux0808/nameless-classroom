@@ -480,3 +480,36 @@ export function clipboard(b, [x, y, z], ry = 0) {
     b.add(bar(V3(0.12, 0.0065, 0.1), V3(0.1196, 0.0065, 0.116), 0.0026, 6), { color: '#3a2c20', ...soft });
   });
 }
+
+// ------------------------------------------------------- fourth fragment ----
+/** Half width of the balloon at each height, from the knot up. */
+const BALLOON = [[0.005, 0.012], [0.012, 0.03], [0.02, 0.046], [0.05, 0.078], [0.09, 0.108], [0.14, 0.13], [0.19, 0.137], [0.24, 0.128], [0.285, 0.1], [0.315, 0.064], [0.332, 0.028], [0.336, 0.001]];
+
+/** A balloon dotted with galaxies, resting in a brass ring: the lecture-hall picture of an expanding universe. */
+export function balloonSkin(b, [x, y, z]) {
+  const r = (h) => {
+    for (let i = 1; i < BALLOON.length; i++) {
+      const [h1, r1] = BALLOON[i], [h0, r0] = BALLOON[i - 1];
+      if (h <= h1) return r0 + ((r1 - r0) * (h - h0)) / (h1 - h0);
+    }
+    return 0;
+  };
+  const blue = { color: '#2f4f96', occlude: false, jitter: 0.004, density: 1.2 };
+  b.add(lathe(BALLOON.map(([h, w]) => [w, h]), 36), { ...blue, pos: [x, y + 0.012, z] });
+  b.add(torus(0.006, 0.004, 6, 14), { ...blue, color: '#27427d', pos: [x, y + 0.026, z], rot: [Math.PI / 2, 0, 0] });
+  // galaxies scattered over it, evenly enough to look measured
+  for (let i = 0; i < 34; i++) {
+    const h = 0.05 + 0.265 * ((i + 0.5) / 34);
+    const a = i * 2.39996;
+    const w = r(h) + 0.0012;
+    b.add(sphere(i % 5 === 0 ? 0.0085 : 0.006, 8, 6), { color: i % 7 === 0 ? '#fff4d6' : '#f2d878', pos: [x + Math.cos(a) * w, y + 0.012 + h, z + Math.sin(a) * w], occlude: false, density: 0.4 });
+  }
+}
+
+export function balloonRing(b, [x, y, z]) {
+  b.add(torus(0.042, 0.007, 8, 32), { ...brass, pos: [x, y + 0.02, z], rot: [Math.PI / 2, 0, 0] });
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.4;
+    b.add(bar(V3(x + Math.cos(a) * 0.042, y + 0.02, z + Math.sin(a) * 0.042), V3(x + Math.cos(a) * 0.062, y + 0.002, z + Math.sin(a) * 0.062), 0.0045, 8), brass);
+  }
+}
