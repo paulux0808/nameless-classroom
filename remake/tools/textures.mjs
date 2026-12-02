@@ -148,6 +148,43 @@ function concreteTexture(size) {
   });
 }
 
+
+/** Snow: soft drifts with a faint sparkle. Greyscale; the colour of the surface tints it. */
+function snowTexture(size) {
+  const n = makeNoise(171), n2 = makeNoise(173), n3 = makeNoise(179);
+  return render(size, (u, v) => {
+    let g = 0.93 + (n(u * 3, v * 3, 3, 3) - 0.5) * 0.09 + (n2(u * 12, v * 12, 12, 12) - 0.5) * 0.05;
+    const sparkle = n3(u * 170, v * 170, 170, 170);
+    if (sparkle > 0.93) g += 0.07; else if (sparkle < 0.06) g -= 0.03;
+    return [g, g, g];
+  });
+}
+
+/** Cobbles under a dusting of snow: rounded stones of different grey, dark joints. */
+function cobbleTexture(size) {
+  const r = rng(181);
+  const N = 9;
+  const pts = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) pts.push({ x: (i + 0.15 + r() * 0.7) / N, y: (j + 0.15 + r() * 0.7) / N, tone: 0.62 + r() * 0.34 });
+  const n = makeNoise(191);
+  return render(size, (u, v) => {
+    let d1 = 9, d2 = 9, best = null;
+    const ci = Math.floor(u * N), cj = Math.floor(v * N);
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const i = (ci + di + N) % N, j = (cj + dj + N) % N;
+      const p = pts[j * N + i];
+      const dx = p.x + (ci + di < 0 ? -1 : ci + di >= N ? 1 : 0) - u, dy = p.y + (cj + dj < 0 ? -1 : cj + dj >= N ? 1 : 0) - v;
+      const d = Math.hypot(dx, dy);
+      if (d < d1) { d2 = d1; d1 = d; best = p; } else if (d < d2) d2 = d;
+    }
+    const edge = (d2 - d1) * N;
+    let g = best.tone * (0.8 + 0.2 * smooth(Math.min(1, edge / 0.45)));
+    if (edge < 0.09) g *= 0.45;
+    g += (n(u * 60, v * 60, 60, 60) - 0.5) * 0.08;
+    return [g, g, g];
+  });
+}
+
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 
 function linearAverage(data) {
@@ -164,6 +201,8 @@ export async function writeTextures(outDir) {
     ['fabric', 128, fabricTexture, 85],
     ['lino', 512, linoTexture, 84],
     ['concrete', 512, concreteTexture, 82],
+    ['snow', 512, snowTexture, 84],
+    ['cobble', 512, cobbleTexture, 84],
   ];
   const averages = {};
   for (const [name, size, make, quality] of specs) {

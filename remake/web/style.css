@@ -953,3 +953,105 @@ table.forecast tr.on td { background: rgba(var(--brass-rgb), 0.12); }
 .panel.countdown { width: auto; background: transparent; border: 0; box-shadow: none; padding: 0; text-align: center; transform: none; }
 .panel.countdown .small { font-size: 14px; letter-spacing: 0.2em; color: var(--chalk-dim); margin-bottom: 2px; }
 .panel.countdown .count { display: block; font: 700 clamp(96px, 30vw, 160px)/1 var(--ui); color: #f1f6f8; text-shadow: 0 0 36px rgba(120, 190, 240, 0.65); font-variant-numeric: tabular-nums; }
+
+/* =====================================================================================================
+   Part 3 · the letters. Scoped to body.ink and to classes only Part 3 uses.
+   Candle and sealing wax on aubergine: a warm copper accent instead of brass or steel.
+   ===================================================================================================== */
+body.ink {
+  --night: #16121a;
+  --night-soft: rgba(19, 15, 24, 0.86);
+  --night-line: rgba(240, 214, 190, 0.16);
+  --chalk: #f3ece0;
+  --chalk-dim: rgba(240, 230, 214, 0.68);
+  --brass: #e08a62;
+  --brass-deep: #7d3a26;
+  --brass-rgb: 224, 138, 98;
+  --on-brass: #20100a;
+  --spark: #ffe1b4;
+  --spark-glow: rgba(255, 172, 112, 0.95);
+  --paper: #f0e7d0;
+  --ink: #2b2231;
+}
+body.ink #vignette { display: block; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 54%, rgba(16, 8, 14, 0.4) 100%); }
+body.ink #top { background: linear-gradient(rgba(16, 11, 18, 0.7), rgba(16, 11, 18, 0)); }
+body.ink #bottom { background: linear-gradient(rgba(16, 11, 18, 0), rgba(16, 11, 18, 0.62)); }
+body.ink #action { box-shadow: 0 4px 18px rgba(var(--brass-rgb), 0.3); }
+body.ink #fade { background: #0b070c; }
+body.ink .panel.talk { background: rgba(18, 13, 22, 0.94); }
+
+/* paper: the letters, the note, the cover of the pamphlet */
+body.ink .panel.memo { background: var(--paper); }
+body.ink .memo .kicker { color: #8a4a3c; }
+body.ink .memo .primary { background: #3b1f26; color: #f6e9dc; }
+body.ink .letter .from { font: 400 13px var(--ui); color: #7a6a55; margin: -2px 0 12px !important; }
+body.ink .letter .para { font: 400 17px/1.9 var(--story); }
+body.ink .letter .para.after { font-size: 15px; color: #5b4a3b; border-top: 1px solid rgba(90, 70, 50, 0.3); padding-top: 12px; }
+body.ink .letter .cover { text-align: center; font-family: var(--story); }
+body.ink .letter h2.cover { font-size: 20px; letter-spacing: 0.02em; padding: 14px 0 0; margin-bottom: 8px; }
+body.ink .letter .cover.sub { font-size: 15px; font-style: italic; color: #4a3b2d; }
+body.ink .letter .cover.by { font-size: 17px; margin-top: 14px; }
+body.ink .letter .cover.place { font-size: 14px; color: #6a5a48; margin-bottom: 18px; }
+body.ink .letter .pager { justify-content: space-between; align-items: center; margin: 2px 0 6px; }
+body.ink .letter .pager .quiet { color: #3b2f26; background: rgba(60, 40, 30, 0.07); border-color: rgba(60, 40, 30, 0.25); }
+body.ink .letter .pager .quiet:disabled { opacity: 0.35; }
+
+/* the sheets that carry a canvas of their own */
+body.ink .panel.petition canvas, body.ink .panel.appointment canvas, body.ink .panel.journey canvas { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--night-line); touch-action: none; margin: 8px 0 4px; }
+body.ink .panel.petition .primary, body.ink .panel.appointment .primary { margin-top: 6px; }
+body.ink .panel.journey { text-align: center; }
+body.ink .panel.journey .date { display: block; font: 700 22px var(--story); color: var(--brass); margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+body.ink .panel.journey .para { min-height: 3.4em; margin-bottom: 8px; }
+body.ink .panel.tool button.small { min-height: 42px; padding: 0 14px; font-size: 14px; }
+body.ink .panel.tool .readout.reached { color: var(--spark); }
+
+/* gauges and meters */
+body.ink .gauge { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; font-size: 12px; color: var(--chalk-dim); }
+body.ink .gauge .meter { flex: 1; margin: 0; }
+body.ink .meter .floor { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--spark); box-shadow: 0 0 6px var(--spark-glow); }
+
+/* the two piles and their pattern */
+body.ink .takes { gap: 10px; }
+body.ink .take { flex: 1; min-height: 58px; border-radius: 14px; border: 1px solid var(--night-line); background: rgba(255, 255, 255, 0.06); font: 700 22px var(--ui); font-variant-numeric: tabular-nums; }
+body.ink .take.plus { color: #ffe0b0; }
+body.ink .take.minus { color: #a9d4f1; }
+body.ink .rule { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px 0 4px; font-size: 14px; color: var(--chalk-dim); }
+body.ink .rule .line { display: flex; align-items: center; justify-content: center; gap: 8px; }
+body.ink .rule b { min-width: 1.3em; text-align: center; font: 700 18px var(--ui); color: var(--chalk); }
+body.ink .mini { min-width: 36px; min-height: 36px; border-radius: 10px; border: 1px solid var(--night-line); background: rgba(255, 255, 255, 0.06); font: 700 18px var(--ui); }
+
+/* the arms */
+body.ink .arm { display: grid; grid-template-columns: 48px 1fr 52px; align-items: center; gap: 8px; margin: 2px 0; font-size: 13px; color: var(--chalk-dim); }
+body.ink .arm output { text-align: right; font: 700 14px var(--ui); color: var(--chalk); font-variant-numeric: tabular-nums; }
+body.ink .arm.more { margin-top: 8px; }
+
+/* the ruler and compass */
+body.ink .tabs { gap: 8px; margin: 0 0 8px; }
+body.ink .tab { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid var(--night-line); background: rgba(255, 255, 255, 0.05); font: 700 15px var(--story); }
+body.ink .tab.on { background: rgba(var(--brass-rgb), 0.22); border-color: var(--brass); }
+
+/* the scale of five pans */
+body.ink .beads { display: flex; justify-content: center; gap: 4px; margin: 4px 0 8px; }
+body.ink .bead { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+body.ink .bead .ball { width: min(54px, 100%); aspect-ratio: 1; height: auto; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #ffe3b8, #c9803c 62%, #7a4318); color: #2a1405; font: 700 24px var(--ui); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); transition: filter 0.15s; }
+body.ink .bead .ball.zero { filter: saturate(0.35) brightness(0.78); }
+body.ink .bead .pm { display: flex; gap: 3px; width: 100%; }
+body.ink .bead .pm .mini { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 0; }
+body.ink .toggle.on { background: rgba(var(--brass-rgb), 0.22); border-color: var(--brass); }
+body.ink .scalereading { text-align: center; font: 600 15px/1.5 var(--ui); min-height: 1.6em; margin: 8px 0 4px; color: var(--spark); font-variant-numeric: tabular-nums; white-space: normal; }
+body.ink .chips { display: flex; justify-content: center; gap: 8px; list-style: none; margin: 6px 0; }
+body.ink .chip { min-width: 46px; padding: 9px 10px; text-align: center; border-radius: 12px; border: 1px solid var(--night-line); color: var(--chalk-dim); font: 700 15px var(--ui); transition: background 0.2s, color 0.2s; }
+body.ink .chip.lit { background: rgba(var(--brass-rgb), 0.24); border-color: var(--brass); color: var(--chalk); }
+
+/* the finger-post sheet: where to along the street */
+body.ink .panel.places .column { gap: 10px; margin: 8px 0 4px; }
+body.ink .place { display: flex; align-items: center; justify-content: space-between; text-align: left; font: 700 17px var(--story); }
+body.ink .place em { font: 600 12px var(--ui); font-style: normal; color: var(--chalk-dim); }
+body.ink .place.wanted { border-color: var(--brass); background: rgba(var(--brass-rgb), 0.16); }
+body.ink .place.wanted em { color: var(--spark); }
+body.ink .place:disabled { opacity: 0.55; }
+body.ink .panel.tool .row.wrap { flex-wrap: wrap; }
+body.ink .panel.tool .row.wrap > button { flex: 1 1 auto; min-width: 0; }
+/* on a short screen the way forward stays in reach while the sheet scrolls */
+body.ink .panel.letter > .primary, body.ink .panel.petition > .primary, body.ink .panel.appointment > .primary { position: sticky; bottom: 0; }
+body.ink .panel.appointment > .primary:last-child { margin-bottom: 0; }

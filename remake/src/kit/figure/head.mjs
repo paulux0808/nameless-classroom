@@ -29,6 +29,9 @@ const STYLES = {
   neat: { line: 'full', t: 0.0068, crown: 0.006, ripple: 0.0006, side: 0.3 },
   wavy: { line: 'full', t: 0.0085, crown: 0.012, ripple: 0.0034 },
   receding: { line: 'high', t: 0.0058, crown: 0.003, ripple: 0.0004 },
+  curly: { line: 'full', t: 0.0092, crown: 0.017, ripple: 0.0056, side: 0.05 },
+  combed: { line: 'full', t: 0.0072, crown: 0.008, ripple: 0.0013, side: 0.2 },
+  parted: { line: 'full', t: 0.0080, crown: 0.004, ripple: 0.0012, side: -0.5 },
   bald: { fringe: true, t: 0.0066 },
 };
 
@@ -54,6 +57,12 @@ function hairAt(S, theta, phi, p) {
     const half = 0.016 + (-0.0485 - y) * 1.25;
     const m = smooth(half, half - 0.007, x) * smooth(-0.0615, -0.0585, y) * smooth(-0.0475, -0.0497, y);
     if (m > cover) { cover = m; t = Math.max(t, 0.0044 * smooth(0, 0.6, m) * (0.8 + 0.2 * smooth(0.025, 0, x))); }
+  }
+  if (S.whiskers) { // side whiskers: from the temple down in front of the ear to the jaw
+    const x = Math.abs(p[0]), y = p[1], z = p[2];
+    const low = S.whiskers === 'long' ? -0.082 : -0.062;
+    const m = smooth(0.05, 0.058, x) * smooth(0.058, 0.046, z) * smooth(-0.016, -0.006, z) * smooth(0.034, 0.018, y) * smooth(low - 0.012, low + 0.004, y);
+    if (m > cover) { cover = m; t = Math.max(t, 0.0052 * smooth(0, 0.6, m)); }
   }
   return { t, cover };
 }
@@ -146,6 +155,10 @@ export function buildHead(b, id, S) {
   const hairHex = HAIR[S.hair.color] || S.hair.color;
   const g = hairMesh(m.grid, S, hairHex);
   if (g.attributes.position.count) b.add(g, { mat: 'matte', vertexColor: true, color: '#ffffff', density: 1.6, jitter: 0 });
+  if (S.bun) { // hair gathered in a knot at the back of the head, and ringlets by the ears
+    b.add(new THREE.SphereGeometry(0.052, 20, 14), { mat: 'matte', color: hairHex, pos: [0, 0.022, -0.1], scale: [1.05, 0.82, 0.9], density: 1.6, jitter: 0 });
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) b.add(torus(0.013, 0.0064, 6, 12), { mat: 'matte', color: hairHex, pos: [s * (0.072 + k * 0.001), -0.004 - k * 0.019, 0.004 + k * 0.004], rot: [0, Math.PI / 2, 0], density: 1.6, jitter: 0 });
+  }
   if (S.glasses) glasses(b, F, S.glasses === true ? 'wire' : S.glasses);
   if (S.hat) hat(b, S.hat, S.hatColor);
   return m;

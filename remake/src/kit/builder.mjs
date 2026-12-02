@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 // Metres covered by one repeat of each tiling detail texture.
-export const TILE = { wood: 0.9, floor: 2.4, plaster: 1.8, fabric: 0.32, lino: 2.4, concrete: 2.4 };
+export const TILE = { wood: 0.9, floor: 2.4, plaster: 1.8, fabric: 0.32, lino: 2.4, concrete: 2.4, snow: 2.4, cobble: 1.8 };
 
 export function rng(seed) {
   let s = seed >>> 0 || 1;

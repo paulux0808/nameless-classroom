@@ -59,14 +59,15 @@ function shoe(b, { x, color, sole = '#1e1d1c', lift = 0 }) {
  */
 export function figure(b, id, { pos, ry = 0, height = 1.74, build = 1, head = {}, outfit = {}, pose = 'relaxed' } = {}) {
   const k = height / 1.74;
-  const o = { kind: 'suit', jacket: '#636667', trousers: '#4a4946', shirt: '#dde7ee', tie: '#7a2b2b', shoes: '#232221', ...outfit };
+  const o = { kind: 'suit', jacket: '#636667', trousers: '#4a4946', shirt: '#dde7ee', tie: '#7a2b2b', shoes: '#232221', vest: '#d9d0ab', cravat: '#eee8d6', collar: '#eee8d6', ...outfit };
+  const dress = o.kind === 'dress', frock = o.kind === 'frock';
   const skin = head.skin;
   const dense = 1.3;
   b.at({ pos, rot: [0, ry, 0], scale: k }, () => {
     const body = (geom, opts) => b.add(geom, { mat: 'matte', density: dense, jitter: 0.01, ...opts });
 
     // ---- legs and shoes: trousers hang from the hips, a little full at the thigh, narrower at the ankle
-    for (const s of [-1, 1]) {
+    for (const s of dress ? [] : [-1, 1]) {
       const hip = [0.098 * s * build, 0.93, 0], knee = [0.09 * s * build, 0.5, 0.014], ankle = [0.085 * s * build, 0.075, -0.002];
       body(limb([hip, [0.094 * s * build, 0.72, 0.006], knee, [0.088 * s * build, 0.29, 0.0], ankle], [0.092, 0.08, 0.064, 0.054, 0.05], { sides: 12, steps: 4 }), { color: o.trousers });
       body(limb([[0.085 * s * build, 0.1, -0.002], [0.085 * s * build, 0.062, -0.002]], [0.054, 0.056], { sides: 12, steps: 1, round: false }), { color: o.trousers, density: 1.8 });
@@ -76,12 +77,22 @@ export function figure(b, id, { pos, ry = 0, height = 1.74, build = 1, head = {}
     // ---- torso: rings of squarish sections from hem to neck, with real shoulders
     const long = o.kind === 'coat';
     const upper = [[1.08, 0.178, 0.118], [1.2, 0.195, 0.128], [1.3, 0.205, 0.127], [1.37, 0.21, 0.12], [1.4, 0.205, 0.108], [1.425, 0.185, 0.097], [1.447, 0.14, 0.085], [1.465, 0.092, 0.074], [1.482, 0.066, 0.064]];
-    const rows = long ? [[0.5, 0.236, 0.158], [0.7, 0.226, 0.15], [0.9, 0.205, 0.135], ...upper] : [[0.84, 0.195, 0.128], [0.95, 0.192, 0.125], ...upper];
+    const fitted = [[0.98, 0.138, 0.092], [1.05, 0.14, 0.094], [1.16, 0.168, 0.112], [1.27, 0.19, 0.12], [1.345, 0.2, 0.116], [1.4, 0.2, 0.106], ...upper.slice(5)];
+    const rows = dress ? fitted
+      : frock ? [[0.52, 0.226, 0.15], [0.7, 0.214, 0.142], [0.88, 0.196, 0.13], [1.0, 0.184, 0.122], ...upper.slice(1)]
+      : long ? [[0.5, 0.236, 0.158], [0.7, 0.226, 0.15], [0.9, 0.205, 0.135], ...upper]
+      : [[0.84, 0.195, 0.128], [0.95, 0.192, 0.125], ...upper];
     const ring = ([y, rx, rz]) => Array.from({ length: 28 }, (_, i) => {
       const a = (i / 28) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
       return V3(build * rx * Math.sign(sn) * Math.abs(sn) ** 0.8, y, rz * Math.sign(c) * Math.abs(c) ** 0.8);
     });
     body(loft(rows.map(ring)), { color: o.kind === 'shirt' ? o.shirt : o.jacket, density: 1.5 });
+    if (dress) { // a bell skirt from the waist to the floor
+      const disc = ([y, r]) => Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2; return V3(Math.sin(a) * r * build, y, Math.cos(a) * r * 0.96); });
+      body(loft([[0.02, 0.4], [0.1, 0.385], [0.3, 0.33], [0.55, 0.255], [0.78, 0.19], [0.93, 0.15], [1.0, 0.14]].map(disc)), { color: o.jacket, density: 1.3 });
+      body(loft([[0.02, 0.402], [0.07, 0.394]].map(disc), { capStart: false, capEnd: false }), { color: o.hem ?? o.collar, density: 1.3 });
+      body(loft([[0.99, 0.144], [1.03, 0.145]].map(disc), { capStart: false, capEnd: false }), { color: o.sash ?? o.collar, density: 1.6 });
+    }
     const rowAt = (y) => { // half-width and half-depth of the torso at height y (straight between rows, like the surface itself)
       for (let i = 1; i < rows.length; i++) {
         if (y <= rows[i][0]) {
@@ -159,6 +170,21 @@ export function figure(b, id, { pos, ry = 0, height = 1.74, build = 1, head = {}
       for (const s of [-1, 1]) body(rbox(0.05, 0.03, 0.012, 0.004, 1), { color: o.shirt, pos: onFront(0.046 * s, 1.45, 0.004), rot: [0, 0, -0.65 * s] });
       for (const y of [1.3, 1.2, 1.1]) body(puck(0.008, 0.006, 0.002, 8), { color: '#dfe7ec', pos: onFront(0, y, 0.002), rot: [Math.PI / 2, 0, 0] });
     }
+    if (frock) {
+      // a light waistcoat under a dark coat that is open to the waist in a V, broad revers, brass buttons
+      flat([[-0.075, 1.455], [0.075, 1.455], [0.058, 1.0], [0, 0.92], [-0.058, 1.0]], o.vest, 0.004);
+      flat([[-0.062, 1.0], [0.062, 1.0], [0.056, 0.62], [-0.056, 0.62]], o.jacket, 0.007);
+      for (const s of [-1, 1]) {
+        strip(0.1 * s, 1.462, 0.052 * s, 1.0, 0.062, o.jacket, 0.01);
+        body(rbox(0.05, 0.03, 0.014, 0.004, 1), { color: o.jacket, pos: onFront(0.058 * s, 1.452, 0.008), rot: [0, 0, -0.5 * s] });
+        for (const y of [1.2, 1.12, 1.04]) body(puck(0.007, 0.006, 0.002, 8), { color: o.vestButton ?? '#b9944a', pos: onFront(0.02 * s, y, 0.007), rot: [Math.PI / 2, 0, 0] });
+        body(rbox(0.1, 0.012, 0.014, 0.004, 1), { color: o.jacket, pos: onFront(0.115 * s, 0.76, 0.006) }); // pocket flaps
+      }
+      for (const y of [0.98, 0.88, 0.78, 0.68]) body(puck(0.011, 0.01, 0.003, 8), { color: '#b9944a', pos: onFront(0, y, 0.01), rot: [Math.PI / 2, 0, 0] });
+    } else if (dress) {
+      flat([[-0.1, 1.462], [0.1, 1.462], [0.11, 1.3], [0, 1.18], [-0.11, 1.3]], o.fichu ?? o.collar, 0.003); // a fichu of white linen over the bodice
+      for (const y of [1.24, 1.16, 1.08]) body(puck(0.006, 0.005, 0.002, 8), { color: o.sash ?? o.collar, pos: onFront(0, y, 0.004), rot: [Math.PI / 2, 0, 0] });
+    }
     if (long) {
       for (const s of [-1, 1]) strip(0.052 * s, 1.465, 0.02 * s, 1.0, 0.046, o.jacket, 0.008);
       flat([[-0.05, 1.47], [0.05, 1.47], [0.012, 1.2], [-0.012, 1.2]], o.shirt, 0.003);
@@ -167,7 +193,17 @@ export function figure(b, id, { pos, ry = 0, height = 1.74, build = 1, head = {}
     }
     // neck
     body(limb([[0, 1.455, -0.012], [0, 1.5, -0.006], [0, 1.57, 0.004]], [0.058, 0.054, 0.05], { sides: 14, steps: 3, round: false }), { color: skin, density: 1.5 });
-    body(loft([0, 1].map((i) => Array.from({ length: 18 }, (_, j) => { const a = (j / 18) * Math.PI * 2; return V3(Math.sin(a) * (0.064 + i * 0.002), 1.466 + i * 0.026, -0.012 + Math.cos(a) * (0.06 + i * 0.002)); })), { capStart: false, capEnd: false }), { color: long ? o.jacket : o.shirt, density: 1.8 });
+    if (frock) {
+      // a high stiff collar under a white cravat wound twice round the neck, with its knot
+      const wind = [[1.462, 0.066], [1.49, 0.075], [1.52, 0.074], [1.548, 0.068]];
+      body(loft(wind.map(([y, r]) => Array.from({ length: 18 }, (_, j) => { const a = (j / 18) * Math.PI * 2; return V3(Math.sin(a) * r, y, -0.012 + Math.cos(a) * (r - 0.004)); })), { capStart: false, capEnd: false }), { color: o.cravat, density: 1.8 });
+      body(rbox(0.06, 0.05, 0.03, 0.008, 1), { color: o.cravat, pos: [0, 1.5, 0.07] });
+      body(rbox(0.036, 0.05, 0.02, 0.006, 1), { color: o.cravat, pos: [0, 1.455, 0.074] });
+      for (const s of [-1, 1]) body(rbox(0.018, 0.05, 0.022, 0.004, 1), { color: o.shirt, pos: [0.052 * s, 1.568, 0.04], rot: [0, 0.5 * s, 0.22 * s] });
+    } else {
+      const band = dress ? o.collar : long ? o.jacket : o.shirt;
+      body(loft([0, 1].map((i) => Array.from({ length: 18 }, (_, j) => { const a = (j / 18) * Math.PI * 2; return V3(Math.sin(a) * (0.064 + i * 0.002), 1.466 + i * 0.026, -0.012 + Math.cos(a) * (0.06 + i * 0.002)); })), { capStart: false, capEnd: false }), { color: band, density: 1.8 });
+    }
 
     // ---- arms
     const arms = POSES[pose] || POSES.relaxed;
@@ -179,10 +215,10 @@ export function figure(b, id, { pos, ry = 0, height = 1.74, build = 1, head = {}
       const sleeve = o.kind === 'shirt' ? o.shirt : o.jacket;
       const bare = Boolean(o.rolled);
       const dir = W.clone().sub(E).normalize();
-      body(limb([S.toArray(), S.clone().lerp(E, 0.5).toArray(), E.toArray()], [0.056, 0.051, 0.044], { sides: 12, steps: 3 }), { color: sleeve });
+      body(limb([S.toArray(), S.clone().lerp(E, 0.5).toArray(), E.toArray()], dress ? [0.062, 0.084, 0.05] : [0.056, 0.051, 0.044], { sides: 12, steps: 3 }), { color: sleeve });
       const wr = W.clone().addScaledVector(dir, -0.012);
-      body(limb([E.toArray(), E.clone().lerp(wr, 0.55).toArray(), wr.toArray()], [0.044, 0.039, bare ? 0.03 : 0.036], { sides: 12, steps: 3 }), { color: bare ? skin : sleeve });
-      if (!bare) body(limb([W.clone().addScaledVector(dir, -0.045).toArray(), wr.toArray()], [0.037, 0.0395], { sides: 12, steps: 1, round: false }), { color: o.kind === 'shirt' ? o.shirt : o.shirt, density: 2 });
+      body(limb([E.toArray(), E.clone().lerp(wr, 0.55).toArray(), wr.toArray()], dress ? [0.05, 0.04, 0.034] : [0.044, 0.039, bare ? 0.03 : 0.036], { sides: 12, steps: 3 }), { color: bare ? skin : sleeve });
+      if (!bare) body(limb([W.clone().addScaledVector(dir, -0.045).toArray(), wr.toArray()], [0.037, 0.0395], { sides: 12, steps: 1, round: false }), { color: dress ? o.collar : o.shirt, density: 2 });
       buildHand(b, { wrist: wr.toArray(), along: dir.toArray(), palm: a.palm, side: s, grip: a.grip, skin });
     }
 
