@@ -51,8 +51,8 @@ export function openRoots({ onSolved, onClose }) {
     const num = el('b', { class: 'num' }, '0');
     const plus = button('+', 'mini', () => bump(i, 1));
     const minus = button('−', 'mini', () => bump(i, -1));
-    plus.setAttribute('aria-label', `${i + 1}번 접시 무게 올리기`);
-    minus.setAttribute('aria-label', `${i + 1}번 접시 무게 내리기`);
+    plus.setAttribute('aria-label', `${i + 1}번 구슬 무게 올리기`);
+    minus.setAttribute('aria-label', `${i + 1}번 구슬 무게 내리기`);
     return { num, node: el('div', { class: 'bead' }, el('span', { class: 'ball', 'data-i': String(i) }, num), el('div', { class: 'pm' }, minus, plus)) };
   });
   const sign = button('', 'quiet small toggle', () => { delta = !delta; play('tap'); sync(); });
@@ -64,7 +64,7 @@ export function openRoots({ onSolved, onClose }) {
 
   const ui = tool({
     kicker: '편집실 · 크렐레', title: '다섯 개의 저울',
-    sub: '접시마다 무게를 정하고 섞어 보세요. 다섯 개의 뿌리를 바꿔 놓을 수 있는 방법은 120가지예요. 그동안 눈금이 서로 다르게 몇 가지를 가리키나요?',
+    sub: '구슬마다 무게를 정하고 섞어 보세요. 다섯 구슬의 자리를 바꿔 놓을 수 있는 방법은 120가지예요. 그동안 눈금이 서로 다르게 몇 가지를 가리키나요?',
     body: [el('div', { class: 'beads' }, beads.map((b) => b.node)), el('div', { class: 'row' }, sign, shuffle), show, ledger, note],
     hints: HINTS.crelle, cls: 'rootbox', onClose,
   });
