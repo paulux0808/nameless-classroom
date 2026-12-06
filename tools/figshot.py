@@ -3,7 +3,7 @@ import os, sys, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 out, size = sys.argv[1], sys.argv[2]
 w, h = [int(v) for v in size.split("x")]
-root = os.environ.get("FIGVIEW", "/home/claude/nameless-classroom/remake/build/figview")
+root = os.environ.get("FIGVIEW", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "figview"))
 os.makedirs(out, exist_ok=True)
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass

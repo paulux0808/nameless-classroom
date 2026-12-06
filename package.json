@@ -1,18 +1,19 @@
 {
-  "name": "nameless-classroom",
+  "name": "nameless-remake",
   "private": true,
   "version": "1.0.0",
-  "description": "NAMELESS — 브라우저에서 실행되는 내러티브 퍼즐 게임",
+  "description": "네임리스 시리즈 새 판",
+  "type": "module",
   "scripts": {
-    "test": "npm run test:stage1 && npm run test:stage2 && npm run audit:spoiler",
-    "test:stage1": "node --test \"stage1/tests/*.test.mjs\"",
-    "test:stage2": "node --test \"stage2/tests/*.test.mjs\"",
-    "audit:spoiler": "node stage2/tools/spoiler-audit.mjs",
-    "e2e:stage1": "node tools/stage1-e2e.mjs",
-    "e2e:stage1:puzzles": "node tools/stage1-e2e-puzzles.mjs"
+    "build": "node tools/build.mjs --size=1536 --sun=48 --hemi=160",
+    "build:quick": "node tools/build.mjs --size=640 --sun=8 --hemi=16",
+    "stage": "node tools/stage.mjs"
   },
-  "devDependencies": {
-    "linkedom": "^0.18.13",
-    "playwright": "^1.49.1"
+  "dependencies": {
+    "@fontsource/gowun-batang": "^5.3.0",
+    "@fontsource/gowun-dodum": "^5.3.0",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
   }
 }
