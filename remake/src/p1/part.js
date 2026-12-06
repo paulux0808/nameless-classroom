@@ -19,6 +19,9 @@ import { nine } from './chapters/nine.js';
 const CHAPTERS = [one, two, three, four, five, six, seven, eight, nine];
 const chapter = (g) => CHAPTERS[g.state.chapter - 1];
 const pointer = (name) => (g) => (chapter(g).pointers.includes(name) ? ['home'] : []);
+// Every object in the room can be looked at; nothing lights up to say which one matters.
+const present = (name) => (g) => (chapter(g)[name] || chapter(g).pointers.includes(name) ? ['home'] : []);
+const always = ['home'];
 
 function setClock(g) {
   const now = new Date();
@@ -70,7 +73,7 @@ function turnPage(g) {
   const { data } = chapter(g);
   g.go('home');
   UI.chapterCard({ ...TEXT.card, heading: data.heading, title: data.title }, {
-    onClose: () => { UI.toast(data.startTip, 3600); g.invalidate(); },
+    onClose: () => { if (data.startTip) UI.toast(data.startTip, 3600); g.invalidate(); },
   });
 }
 
@@ -83,13 +86,13 @@ const things = {
     act: (g) => { g.play('page'); chapter(g).diary(g, steps(g)); },
   },
   box: {
-    from: pointer('box'),
+    from: present('box'),
     action: (g) => chapter(g).box.action(g),
     caption: (g) => chapter(g).box.caption(g),
     act: (g) => chapter(g).box.act?.(g, steps(g)),
   },
   telescope: {
-    from: pointer('telescope'),
+    from: always,
     action: (g) => chapter(g).telescope?.action(g) ?? TEXT.actions.telescope,
     caption: (g) => chapter(g).telescope?.caption(g) ?? TEXT.looks.telescope,
     act: (g) => {
@@ -100,7 +103,7 @@ const things = {
   },
   frames: { from: ['home'], flat: true, offset: [0, 0, 0.02], pickIn: (view) => view !== 'frames' },
   board: {
-    from: pointer('board'),
+    from: present('board'),
     flat: true,
     offset: [-0.75, 0, 0.02],
     action: (g) => chapter(g).board.action(g),
@@ -108,67 +111,67 @@ const things = {
     act: (g) => chapter(g).board.act?.(g, steps(g)),
   },
   boat: {
-    from: pointer('boat'),
+    from: always,
     action: (g) => chapter(g).boat?.action(g) ?? null,
     caption: (g) => chapter(g).boat?.caption(g) ?? TEXT.looks.boat,
     act: (g) => chapter(g).boat?.act(g, steps(g)),
   },
   clipboard: {
     title: '코치 메모',
-    from: pointer('clipboard'),
+    from: always,
     when: (g) => g.state.chapter === 3,
     seen: (g) => g.state.coach,
     act: (g) => readCoach(g),
   },
   balloon: {
     title: '풍선',
-    from: pointer('balloon'),
+    from: always,
     when: (g) => g.state.chapter === 4,
     act: (g) => chapter(g).balloon?.act(g),
   },
   priestMap: {
     title: '낯선 지도',
-    from: pointer('priestMap'),
+    from: always,
     when: (g) => g.state.chapter === 5,
     seen: (g) => g.state.priest,
     act: (g) => chapter(g).priestMap?.act(g),
   },
   editorNote: {
     title: '편집자의 쪽지',
-    from: pointer('editorNote'),
+    from: always,
     when: (g) => g.state.chapter === 6,
     seen: (g) => g.state.editor,
     act: (g) => chapter(g).editorNote?.act(g),
   },
   airmail: {
     title: '통역사의 쪽지',
-    from: pointer('airmail'),
+    from: always,
     when: (g) => g.state.chapter === 7,
     seen: (g) => g.state.memo,
     act: (g) => chapter(g).airmail?.act(g, steps(g)),
   },
   dictionary: {
     title: '한영사전',
-    from: pointer('dictionary'),
+    from: always,
     when: (g) => g.state.chapter === 7,
     seen: (g) => g.state.picks.some((k) => k >= 0) || g.state.dictDone,
     act: (g) => chapter(g).dictionary?.act(g, steps(g)),
   },
   manual: {
     title: '기술자의 설명서',
-    from: pointer('manual'),
+    from: always,
     when: (g) => g.state.chapter === 8,
     seen: (g) => g.state.manual,
     act: (g) => chapter(g).manual?.act(g),
   },
   kit: {
     title: '응급 상자',
-    from: pointer('kit'),
+    from: always,
     when: (g) => g.state.chapter === 8 && g.state.helped && !solved(g, 8),
     act: (g) => chapter(g).kit?.act(g, steps(g)),
   },
   teacher: {
-    from: pointer('teacher'),
+    from: always,
     offset: [-0.1, 0.03, 0],
     action: (g) => chapter(g).teacher?.action(g) ?? null,
     caption: (g) => chapter(g).teacher?.caption(g) ?? TEXT.looks.teacher,
@@ -178,7 +181,7 @@ const things = {
   sweets: { act: () => UI.toast(TEXT.looks.sweets) },
   ...Object.fromEntries(FRIENDS.map((friend) => [`note-${friend.id}`, {
     title: friend.name,
-    from: pointer(`note-${friend.id}`),
+    from: always,
     when: (g) => g.state.chapter === 2,
     seen: (g) => Boolean(g.state.notes[friend.id]),
     act: (g) => readNote(g, friend),

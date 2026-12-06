@@ -89,13 +89,10 @@ function board(ctx, w, h) {
     // the lesson on the right
     c.textAlign = 'left';
     c.font = `700 58px ${BATANG}`;
-    c.fillText('오늘의 질문', 840, 130);
+    c.fillText('오늘의 수업', 840, 130);
     wobbly(c, [[838, 156], [1130, 150]], 3, r);
     c.font = `400 48px ${BATANG}`;
-    c.fillText('누가 가장 먼저 보았을까?', 840, 244);
-    c.fillStyle = '#f2d878';
-    c.fillText('숙제: 벽의 액자를', 840, 330);
-    c.fillText('끝까지 읽어 올 것', 840, 398);
+    c.fillText('목성의 달', 840, 244);
     c.strokeStyle = '#f2d878';
     star(c, 1350, 520, 44);
     c.stroke();
@@ -1003,7 +1000,7 @@ export function globeBoard(ctx, w, h, { done = false } = {}) {
     c.fillText('우주의 처음', 90, 96);
     wobbly(c, [[90, 116], [400, 112]], 3, r);
     c.font = `400 40px ${BATANG}`;
-    ['지도에는 끝이 있다.', '지구에는?', '', '남극보다 남쪽은', '어디일까?'].forEach((line, i) => c.fillText(line, 90, 206 + i * 58));
+    (done ? ['지도에는 끝이 있다.', '지구에는?', '', '남극보다 남쪽은', '어디일까?'] : ['로마', '1981년 가을']).forEach((line, i) => c.fillText(line, 90, 206 + i * 58));
     const cx = 1010, cy = 318, R = 214;
     wobbly(c, ring(cx, cy, R, R), 3, r);
     for (const rx of [0.35, 0.75]) wobbly(c, ring(cx, cy, R * rx, R), 2, r);
@@ -1072,6 +1069,8 @@ export function bookBoard(ctx, w, h, { done = false } = {}) {
     wobbly(c, [[90, 116], [290, 112]], 3, r);
     c.font = `400 40px ${BATANG}`;
     ['수식 하나마다', '독자는 절반!', '', '그럼 그림은?'].forEach((line, i) => c.fillText(line, 90, 206 + i * 58));
+    c.font = `400 32px ${BATANG}`;
+    c.fillText('목 3시 BRIEFING · 편집자', 90, 560);
     c.lineWidth = 5;
     [8, 4, 2, 1].forEach((count, row) => {
       const y = 112 + row * 124;

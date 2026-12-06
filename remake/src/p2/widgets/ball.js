@@ -30,7 +30,7 @@ export function openBall({ onSolved, onClose }) {
 
   const ui = tool({
     kicker: '이론부 · 존', title: '서른두 면의 공',
-    sub: '모형을 돌려 가며 면을 눌러 표시하세요. 어두운 면이 오각형, 밝은 면이 육각형이에요.',
+    sub: '면을 누르면 표시가 남아요.',
     body: [canvas, tally, fix],
     hints: HINTS.john, cls: 'ballbox',
     onClose: () => { cancelAnimationFrame(raf); onClose?.(); },
@@ -45,7 +45,7 @@ export function openBall({ onSolved, onClose }) {
     const { five, six } = counts();
     tally.textContent = `센 면: 오각형 ${five} · 육각형 ${six} · 합 ${five + six} / 32`;
     fix.hidden = marked.size < 32;
-    if (marked.size === 32 && !solved) ui.say('모두 셌어요. 이제 보고서를 고치세요.');
+    if (marked.size === 32 && !solved) ui.say('');
   }
 
   function submit() {
@@ -54,7 +54,7 @@ export function openBall({ onSolved, onClose }) {
     if (report.five !== five || report.six !== six) {
       play('deny');
       ui.shake();
-      ui.say(`센 값(오각형 ${five}, 육각형 ${six})과 달라요.`, 'bad');
+      ui.say('존: “그 숫자로는 공이 닫히지 않습니다.”', 'bad');
       return;
     }
     solved = true;

@@ -54,7 +54,7 @@ export function openCards({ onSolved, onClose }) {
 
   const ui = tool({
     kicker: '이론부 · 리처드', title: '색깔 카드 병렬 계산',
-    sub: '열두 장의 카드를 네 라운드에 나눠 기계에 넣어요. 카드를 누르면 다음 빈칸에 들어가요.',
+    sub: '카드를 누르면 다음 빈칸에 들어가요.',
     body: [paper, grid, tray, el('div', { class: 'row' }, help, reset)],
     hints: HINTS.richard, cls: 'cardsbox', onClose,
   });

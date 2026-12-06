@@ -287,7 +287,7 @@ const things = {
           g.state.read = { ...g.state.read, [s]: true };
           g.save();
           dress(g);
-          UI.toast(LETTERS[s].next, 4600);
+          if (LETTERS[s].next) UI.toast(LETTERS[s].next, 4600);
         },
       });
     },

@@ -125,7 +125,7 @@ export function speaker({ text, play, onSolved, onClose }) {
     clearInterval(timer);
     const seconds = Math.round((now - startedAt) / 100) / 10;
     root.classList.add('said');
-    message.textContent = `${text.solved(seconds)} ${text.slow}`;
+    message.textContent = text.solved(seconds);
     paint();
     sw.disabled = true;
     play('voice');

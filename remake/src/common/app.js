@@ -350,7 +350,7 @@ export async function boot(part) {
     progress();
     updateBars('home');
     rig.go('home', 0, insets());
-    UI.toast(part.startTip?.(game) ?? text.startTip, 3600);
+    { const tip = part.startTip?.(game) ?? text.startTip; if (tip) UI.toast(tip, 3600); }
     invalidate();
   }
 

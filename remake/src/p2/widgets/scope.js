@@ -28,7 +28,7 @@ export function openScope({ bad = 17, onSolved, onClose }) {
   const swap = button('이 채널 교체', 'primary', () => replace());
   const ui = tool({
     kicker: '공작소 · 루이스', title: '기폭 시험 파형',
-    sub: '줄 하나가 뇌관 하나예요. 모두 같은 시각에 터져야 해요. 확대하고 옆으로 밀어 보세요.',
+    sub: '줄 하나가 뇌관 하나예요.',
     body: [el('div', { class: 'row zooms' }, el('span', { class: 'sub' }, '시간 확대'), zooms), canvas, readout, el('div', { class: 'row' }, swap)],
     hints: HINTS.luis, cls: 'scopebox',
   });
@@ -116,7 +116,7 @@ export function openScope({ bad = 17, onSolved, onClose }) {
     if (pick + 1 !== bad) {
       play('deny');
       ui.shake();
-      ui.say(`채널 ${pick + 1}은 정상이에요(${at(pick).toFixed(2)}µs). 다른 줄을 찾아보세요.`, 'bad');
+      ui.say(`루이스: “채널 ${pick + 1}을 바꿔 다시 쐈는데, 똑같습니다.”`, 'bad');
       return;
     }
     solved = true;

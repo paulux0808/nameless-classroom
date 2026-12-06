@@ -41,7 +41,7 @@ export function openDrop({ onSolved, onClose }) {
 
   const ui = tool({
     kicker: '시험장 벙커 · 엔리코', title: '종이 조각의 거리',
-    sub: '십자(+)가 종이를 떨어뜨린 자리예요. 조각을 눌러 낙하점에서 얼마나 밀려갔는지 재세요.',
+    sub: '십자(+)가 종이를 떨어뜨린 자리예요.',
     body: [canvas, list, mean, tableBox, read],
     hints: HINTS.enrico, cls: 'dropbox', onClose,
   });
@@ -139,7 +139,7 @@ export function openDrop({ onSolved, onClose }) {
     if (TABLE[row][0] !== MEAN) {
       play('deny');
       ui.shake();
-      ui.say(`평균 ${MEAN.toFixed(1)}m 줄을 골라야 해요.`, 'bad');
+      ui.say('엔리코: “글쎄요, 제 눈대중과는 다른데요.”', 'bad');
       return;
     }
     solved = true;

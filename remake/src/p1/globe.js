@@ -290,7 +290,7 @@ export function priestWalk({ text, note, done, onStep, onNext, onClose, play }) 
     here.disabled = busy || !sel || done_;
     here.hidden = done_;
     next.hidden = !done_;
-    help.hidden = done_ || wrongs < 2;
+    help.hidden = true;
     help.disabled = busy;
   }
 
@@ -309,8 +309,7 @@ export function priestWalk({ text, note, done, onStep, onNext, onClose, play }) 
     const path = walkLeg(pos, LEGS[leg]);
     if (same(sel, path.at(-1))) { walk(); return; }
     wrongs += 1;
-    const flatEnd = walkFlat(pos, LEGS[leg]);
-    message.textContent = same(sel, flatEnd) ? text.edge : text.wrong;
+    message.textContent = text.wrong;
     play('deny');
     refresh();
   }

@@ -4,8 +4,9 @@
 import * as UI from '../common/ui.js';
 import { talk } from '../common/talk.js';
 import {
-  TEXT, NAMES, PHASES, ROOM_OF, ROOM_NAME, PERSON_LABEL, MEMO, PHONE, BOARD, PEOPLE, SHOT, FINALE, HOME, NEXT, TOAST, FLOW,
+  TEXT, NAMES, PHASES, ROOM_OF, ROOM_NAME, PERSON_LABEL, MEMO, PHONE, BOARD, PEOPLE, SHOT, FINALE, HOME, NEXT, TOAST, FLOW, AS_IS,
 } from './story.js';
+import { offerAsIs } from './widgets/kit.js';
 import { PAINTERS } from './art.js';
 import { PLACES } from './places.js';
 import { RECORD } from './record.js';
@@ -112,13 +113,24 @@ async function meet(g, id) {
   const why = blocked(g, id);
   if (why === 'done') { UI.toast(PEOPLE[id].done, 3200); return; }
   if (why) { UI.toast(TOAST[why], 3600); return; }
-  const open = () => PUZZLE[id]({ onSolved: (extra) => solved(g, id, extra), onClose: g.invalidate });
+  const sheet = () => PUZZLE[id]({ onSolved: (extra) => solved(g, id, extra), onClose: g.invalidate });
+  const open = () => (AS_IS[id] ? offerAsIs(() => signedAsIs(g, id), sheet) : sheet());
   if (g.state.talked[id]) { open(); return; }
   g.play('tap');
   await say(g, PEOPLE[id].intro, PERSON_LABEL[id]);
   g.state.talked = { ...g.state.talked, [id]: true };
   g.save();
   open();
+}
+
+/** A report signed without checking: it comes back, and the desk remembers. */
+async function signedAsIs(g, id) {
+  g.state.returned = { ...(g.state.returned ?? {}), [id]: (g.state.returned?.[id] ?? 0) + 1 };
+  g.save();
+  await g.sleep(300);
+  await say(g, AS_IS[id], PERSON_LABEL[id]);
+  g.invalidate();
+  g.placeMarkers();
 }
 
 /** A report has been approved. */
@@ -182,7 +194,9 @@ async function shot(g, when = '05:30') {
 
 /** The stamped report, the quiet after it, and the way home. */
 async function finale(g) {
-  await new Promise((resolve) => openReport(FINALE, { onApprove: resolve }));
+  const back = Object.values(g.state.returned ?? {}).reduce((a, b) => a + b, 0);
+  const report = { ...FINALE, rows: [...FINALE.rows, ['되돌아온 보고서', back ? `${back}건` : '없음']] };
+  await new Promise((resolve) => openReport(report, { onApprove: resolve }));
   await say(g, FINALE.lines);
   g.state.phase = 4;
   g.state.finished = true;

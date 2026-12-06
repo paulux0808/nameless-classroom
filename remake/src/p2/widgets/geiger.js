@@ -69,13 +69,13 @@ export function openGeiger({ onSolved, onClose }) {
     if (go) {
       play('deny');
       ui.shake();
-      if (key === 'A' && p <= SAFE) ui.say('시료 A로는 폭탄 한 개 분량을 만들 수 없어요. 양을 낼 수 있는 건 시료 B뿐이에요.', 'bad');
-      else ui.say(`이대로면 ${Math.round(p * 100)}% 확률로 먼저 터져요. 안전선(10%)을 넘었어요.`, 'bad');
+      if (key === 'A' && p <= SAFE) ui.say('에밀리오: “A는 몇 그램뿐이에요. 폭탄 한 개 분량이 안 나옵니다.”', 'bad');
+      else ui.say(`이대로면 ${Math.round(p * 100)}% 확률로 먼저 터져요.`, 'bad');
       return;
     }
     if (!seenB) {
       play('deny');
-      ui.say('아직 결론 내리기 일러요. 시료 B로 속도를 끝까지 올려 보세요.', 'bad');
+      ui.say('에밀리오: “무엇을 근거로 접으시는 거죠?”', 'bad');
       return;
     }
     solved = true;

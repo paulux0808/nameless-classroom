@@ -27,7 +27,7 @@ function openCrew(g) {
         return '';
       }
       g.play('deny');
-      return g.state.coach ? CH3.lineup.wrong : CH3.lineup.unread;
+      return CH3.lineup.wrong;
     },
   });
   g.placeMarkers();

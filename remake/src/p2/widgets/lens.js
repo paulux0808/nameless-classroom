@@ -28,7 +28,7 @@ export function openLens({ onSolved, onClose }) {
   const fire = button('점화', 'quiet', () => ignite());
   const ui = tool({
     kicker: '공작소 · 조지', title: '폭약 렌즈',
-    sub: '검은 부분은 느린 화약이에요(7.9 → 4.9 mm/µs). 세 길의 도착 시간 막대가 가지런해지도록 두께를 맞추세요.',
+    sub: '검은 부분은 느린 화약이에요(7.9 → 4.9 mm/µs).',
     body: [canvas, ...sliders.map((s) => s.row), bars, el('div', { class: 'row' }, fire)],
     hints: HINTS.george, cls: 'lensbox', onClose: () => { cancelAnimationFrame(raf); onClose?.(); },
   });

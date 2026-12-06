@@ -71,14 +71,13 @@ export function openLedger({ onSolved, onClose }) {
       if (i > 0) {
         const g = GAIN[i] / GAIN[i - 1], l = loss[i] / loss[i - 1];
         c.gap.textContent = `×${g} · ×${Number.isInteger(l) ? l : l.toFixed(1)}`;
-        c.gap.classList.toggle('odd', l !== 16);
         if (l !== 16) off++;
       } else {
         c.gap.textContent = '';
       }
     });
     if (!off && !flipped && !solved) finish();
-    else if (!solved) ui.say(flipped ? '이득이 손실을 앞서는 칸이 있어요. 표를 다시 보세요.' : '손실의 배율이 칸마다 달라요.');
+    else if (!solved) ui.say('');
   }
 
   function finish() {

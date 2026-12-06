@@ -68,7 +68,7 @@ export function openWaves({ onSolved, onClose }) {
 
   const ui = tool({
     kicker: '천문대 · 엥케', title: '원 위의 원',
-    sub: '팔마다 길이를 정해 노란 곡선을 점선 톱니에 맞춰 보세요. 팔의 방향은 길이가 음수면 반대로 돌아요.',
+    sub: '길이가 음수면 팔이 반대로 돌아요.',
     body: [canvas, el('div', { class: 'gauge' }, el('span', {}, '차이'), meter), meterNote, ...rows.map((r) => r.row), moreRow, el('div', { class: 'row' }, zoomBtn)],
     hints: HINTS.encke, cls: 'wavebox', onClose,
   });

@@ -51,11 +51,10 @@ export function dictionary({ text, picks, onPick, onSolved, onClose, play }) {
     cells.forEach((cell, i) => {
       cell.firstChild.textContent = letters[i];
       cell.classList.toggle('filled', state[i] >= 0);
-      cell.classList.toggle('off', full && !solved && state[i] > 0);
       cell.setAttribute('aria-label', `${WORDS[i]}: ${letters[i] || text.empty}`);
     });
     root.classList.toggle('solved', solved);
-    assist.hidden = solved || !leading(state);
+    assist.hidden = true;
     finish.hidden = !solved;
     phrase.textContent = solved ? 'REPUBLIC OF KOREA' : '';
   }

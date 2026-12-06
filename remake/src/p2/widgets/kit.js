@@ -14,8 +14,18 @@ export const group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
  * A puzzle sheet. `body` is a list of nodes; the hint drawer and the message line come with it.
  * Returns { panel, say(text, tone), shake(), close() }.
  */
+let asIsHook = null;
+/** The next sheet opened gets a way to sign the report as it came up, unchecked. */
+export function offerAsIs(onAsIs, open) {
+  asIsHook = onAsIs;
+  try { open(); } finally { asIsHook = null; }
+}
+
 export function tool({ kicker, title, sub, body, hints = [], cls = '', onClose }) {
   let level = 0;
+  const onAsIs = asIsHook;
+  asIsHook = null;
+  const asIs = onAsIs ? button('올라온 그대로 승인', 'quiet small asis', () => { play('stamp'); closeSheet(); onAsIs(); }) : null;
   const msg = el('p', { class: 'message', role: 'status' });
   const drawer = el('div', { class: 'hintbox', hidden: true });
   const more = button('비서에게 물어보기', 'quiet small', () => {
@@ -32,7 +42,7 @@ export function tool({ kicker, title, sub, body, hints = [], cls = '', onClose }
     sub ? el('p', { class: 'sub' }, sub) : null,
     ...body,
     msg,
-    el('div', { class: 'hintrow' }, more),
+    el('div', { class: 'hintrow' }, asIs, more),
     drawer,
   ], { label: title, onClose });
   const api = {

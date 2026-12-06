@@ -29,7 +29,7 @@ function openChart(g, turnPage) {
         return '';
       }
       g.play('deny');
-      return FRIENDS.some((f) => !g.state.notes[f.id]) ? CH2.chart.unread : CH2.chart.wrong;
+      return CH2.chart.wrong;
     },
   });
   g.placeMarkers();

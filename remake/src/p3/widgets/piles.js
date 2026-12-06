@@ -71,7 +71,7 @@ export function openPiles({ onSolved, onClose }) {
 
   const ui = tool({
     kicker: '강의실 · 디리클레', title: '두 더미의 합',
-    sub: '플러스 더미와 마이너스 더미에서 위에서부터만 꺼낼 수 있어요. 돌을 모두 쓰되, 차례를 정해 합을 1.25 부근에 맞춰 보세요.',
+    sub: '두 더미 모두 위에서부터만 꺼낼 수 있어요.',
     body: [
       canvas, readout,
       el('div', { class: 'row takes' }, nextPlus, nextMinus),
@@ -163,7 +163,7 @@ export function openPiles({ onSolved, onClose }) {
       ui.say(`합이 ${s.sum.toFixed(3)}에 자리 잡았어요. 돌은 그대로인데 차례만 바꿨어요.`, 'good');
       ui.panel.insertBefore(approve('답장 쓰기', () => { closeSheet(); onSolved(); }), ui.panel.querySelector('.hintrow'));
     } else if (s.trail.length - 1 >= NEED && !busy) {
-      ui.say(Math.abs(s.sum - TARGET) <= BAND ? '아직 흔들리고 있어요. 조금 더 이어 보세요.' : '', '');
+      ui.say('', '');
     }
   }
 

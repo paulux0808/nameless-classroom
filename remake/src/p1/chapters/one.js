@@ -29,8 +29,7 @@ function openLock(g, turnPage) {
         return '';
       }
       g.play('deny');
-      if (!g.state.read) return CH1.lock.noDiary;
-      return result === 'deathDay' ? CH1.lock.deathDay : CH1.lock.wrong;
+      return CH1.lock.wrong;
     },
   });
   g.placeMarkers();

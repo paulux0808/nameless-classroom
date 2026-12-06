@@ -61,11 +61,14 @@ export function openRoots({ onSolved, onClose }) {
   const chips = [1, 2, 3, 4, 5, 6].map((n) => el('li', { class: 'chip', 'data-n': String(n) }, n === 6 ? '6+' : String(n)));
   const ledger = el('ol', { class: 'chips', 'aria-label': '지금까지 본 서로 다른 눈금의 개수' }, chips);
   const note = el('p', { class: 'sub readout' });
+  const answers = el('div', { class: 'row answers', hidden: true },
+    button('3이나 4를 찾았다', 'quiet', () => answer(false)),
+    button('그런 설정은 없다', 'quiet', () => answer(true)));
 
   const ui = tool({
     kicker: '편집실 · 크렐레', title: '다섯 개의 저울',
-    sub: '구슬마다 무게를 정하고 섞어 보세요. 다섯 구슬의 자리를 바꿔 놓을 수 있는 방법은 120가지예요. 그동안 눈금이 서로 다르게 몇 가지를 가리키나요?',
-    body: [el('div', { class: 'beads' }, beads.map((b) => b.node)), el('div', { class: 'row' }, sign, shuffle), show, ledger, note],
+    sub: '구슬마다 무게를 정하고 섞어요. 다섯 구슬을 늘어놓는 방법은 120가지예요.',
+    body: [el('div', { class: 'beads' }, beads.map((b) => b.node)), el('div', { class: 'row' }, sign, shuffle), show, ledger, note, answers],
     hints: HINTS.crelle, cls: 'rootbox', onClose,
   });
 
@@ -105,20 +108,27 @@ export function openRoots({ onSolved, onClose }) {
   }
 
   function check() {
-    if (solved) return;
-    if (lit.has(1) && lit.has(2) && lit.has(5) && tried.size >= NEED_TRIES) {
-      solved = true;
-      play('chime');
-      ui.say('1, 2, 5가 나오고 3과 4는 한 번도 안 나왔어요.', 'good');
-      ui.panel.insertBefore(approve('3도 4도 만들 수 없다', () => { closeSheet(); onSolved(); }), ui.panel.querySelector('.hintrow'));
-    } else if (lit.has(3) || lit.has(4)) {
-      ui.say('이 저울이 3이나 4를 보였어요?', '');
-    } else if (tried.size > 0 && tried.size < NEED_TRIES) {
-      ui.say(`다른 설정을 더 시도해 보세요. (${tried.size}/${NEED_TRIES})`, '');
-    } else if (tried.size >= NEED_TRIES) {
-      const missing = [1, 2, 5].filter((c) => !lit.has(c));
-      ui.say(`아직 ${missing.join(', ')}이 나온 적이 없어요.`, '');
+    answers.hidden = solved || tried.size === 0;
+  }
+
+  // Crelle wants an answer, not a demonstration: found one, or there is none.
+  function answer(none) {
+    if (busy || solved) return;
+    if (!none) {
+      play('deny');
+      ui.say('크렐레: “어디 봅시다… 아니군요. 다시 세어 보니 그 수가 아닙니다.”', 'bad');
+      return;
     }
+    if (!(lit.has(1) && lit.has(2) && lit.has(5) && tried.size >= NEED_TRIES)) {
+      play('deny');
+      ui.say('크렐레: “그렇게 단정하시기엔, 저울을 몇 번 돌려 보지 않으셨군요.”', 'bad');
+      return;
+    }
+    solved = true;
+    answers.hidden = true;
+    play('chime');
+    ui.say('', '');
+    ui.panel.insertBefore(approve('크렐레에게 답하기', () => { closeSheet(); onSolved(); }), ui.panel.querySelector('.hintrow'));
   }
 
   if (new URLSearchParams(location.search).has('debug')) {

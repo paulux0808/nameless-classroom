@@ -62,7 +62,6 @@ export function assemble({ text, placed, onPlace, onNamed, onCall, onClose, play
       onNamed();
       return;
     }
-    flagged = wrongLines(slots);
     play('deny');
     message.textContent = text.wrong;
     paint();

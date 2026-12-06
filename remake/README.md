@@ -4,6 +4,10 @@
 
 설계 계획과 사실 확인 메모는 [NOTES.md](NOTES.md)에 있습니다. (스포일러 포함)
 
+퍼즐은 기존 방탈출·퍼즐 게임의 유형과 설계 원칙을 정리한 [docs/PUZZLE_PATTERNS.md](docs/PUZZLE_PATTERNS.md)를 바탕으로 [docs/REDESIGN.md](docs/REDESIGN.md)대로 다시 짰습니다. 지시문을 걷어 내고, 단서는 이야기 속에 두고, 틀렸을 때는 이유를 말하지 않습니다. 도움말은 물을 때만 나옵니다.
+
+이전 판(stage1·stage2)은 git 기록의 `346c4f9` 커밋에 남아 있습니다.
+
 ## 만들기
 
 필요: Node 20+, g++, Python 3 (`pip install fonttools brotli`)
